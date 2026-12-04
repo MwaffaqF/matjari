@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { resolveSection } from "@/server/routing/resolve-section";
+import { isInternalPath, resolveSection } from "@/server/routing/resolve-section";
 
 const R = "matjari.localhost:3000";
+const DEV = { devFallbacks: true };
 
 describe("resolveSection", () => {
   it("routes the admin host", () => {
@@ -22,11 +23,30 @@ describe("resolveSection", () => {
     expect(resolveSection("example.com", "/", R)).toEqual({ section: "marketing", rewrite: "/m" });
   });
   it("supports path fallbacks without subdomains", () => {
-    expect(resolveSection("localhost:3000", "/_admin/requests", "localhost:3000")).toEqual({ section: "admin", rewrite: "/a/requests" });
-    expect(resolveSection("localhost:3000", "/_dashboard", "localhost:3000")).toEqual({ section: "dashboard", rewrite: "/d" });
-    expect(resolveSection("localhost:3000", "/_s/shoes-ali", "localhost:3000")).toMatchObject({ section: "storefront", slug: "shoes-ali" });
+    expect(resolveSection("localhost:3000", "/_admin/requests", "localhost:3000", DEV)).toEqual({ section: "admin", rewrite: "/a/requests" });
+    expect(resolveSection("localhost:3000", "/_dashboard", "localhost:3000", DEV)).toEqual({ section: "dashboard", rewrite: "/d" });
+    expect(resolveSection("localhost:3000", "/_s/shoes-ali", "localhost:3000", DEV)).toMatchObject({ section: "storefront", slug: "shoes-ali" });
   });
   it("does not allow direct access to internal prefixes", () => {
     expect(resolveSection("my.matjari.localhost:3000", "/a/requests", R)).toEqual({ section: "dashboard", rewrite: "/d/a/requests" });
+  });
+  it("does not honour path fallbacks without the dev flag", () => {
+    expect(resolveSection("localhost:3000", "/_admin/requests", "localhost:3000")).toEqual({ section: "marketing", rewrite: "/m/_admin/requests" });
+    expect(resolveSection("localhost:3000", "/_s/shoes-ali", "localhost:3000")).toEqual({ section: "marketing", rewrite: "/m/_s/shoes-ali" });
+  });
+  it("handles an uppercase ADMIN host", () => {
+    expect(resolveSection("ADMIN.matjari.localhost:3000", "/requests", R)).toEqual({ section: "admin", rewrite: "/a/requests" });
+  });
+  it("rewrites dotted storefront paths", () => {
+    expect(resolveSection("shoes-ali.matjari.localhost:3000", "/p/x.y", R)).toEqual({ section: "storefront", slug: "shoes-ali", rewrite: "/s/shoes-ali/p/x.y" });
+  });
+});
+
+describe("isInternalPath", () => {
+  it("blocks internal prefixes as full segments", () => {
+    for (const p of ["/a/x", "/a", "/d", "/s/slug", "/m", "/a/requests/foo.bar"]) expect(isInternalPath(p)).toBe(true);
+  });
+  it("routes lookalike paths", () => {
+    for (const p of ["/", "/api-docs", "/apparel", "/products", "/_admin"]) expect(isInternalPath(p)).toBe(false);
   });
 });

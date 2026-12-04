@@ -23,7 +23,20 @@ function fromPathFallback(pathname: string): ResolvedSection | null {
   return null;
 }
 
-export function resolveSection(host: string, pathname: string, rootDomain: string): ResolvedSection {
+const INTERNAL_PREFIXES = ["a", "d", "s", "m"];
+
+/** True when the path addresses an internal route group directly (/a, /d, /s, /m as a full segment). */
+export function isInternalPath(pathname: string): boolean {
+  const first = pathname.split("/")[1] ?? "";
+  return INTERNAL_PREFIXES.includes(first);
+}
+
+export function resolveSection(
+  host: string,
+  pathname: string,
+  rootDomain: string,
+  opts: { devFallbacks?: boolean } = {},
+): ResolvedSection {
   const h = host.toLowerCase();
   const root = rootDomain.toLowerCase();
   const suffix = `.${root}`;
@@ -38,7 +51,7 @@ export function resolveSection(host: string, pathname: string, rootDomain: strin
     return { section: "marketing", rewrite: join("/m", pathname) };
   }
 
-  if (h === root) {
+  if (h === root && opts.devFallbacks) {
     const fallback = fromPathFallback(pathname);
     if (fallback) return fallback;
   }
