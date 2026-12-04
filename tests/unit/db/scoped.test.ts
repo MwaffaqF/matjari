@@ -218,7 +218,7 @@ describe("scopedDb: writes", () => {
   });
 });
 
-describe("scopedDb: transactions and passthrough", () => {
+describe("scopedDb: transactions", () => {
   it("stays scoped and inside the transaction in interactive transactions", async () => {
     const [a, b] = await makeStores(2);
     const foreign = await scopedDb(b.id).category.create({ data: { nameAr: "foreign", sortOrder: 0 } });
@@ -244,14 +244,164 @@ describe("scopedDb: transactions and passthrough", () => {
     expect(created.storeId).toBe(a.id);
     expect(all.map((r) => r.storeId)).toEqual([a.id]);
   });
+});
 
-  it("passes models outside STORE_SCOPED_MODELS through unchanged", async () => {
+/** Bypass the ScopedDb type to call members it deliberately omits; the runtime guard must still throw. */
+function untyped(db: unknown): Record<string, Record<string, (args?: unknown) => Promise<unknown>>> {
+  return db as Record<string, Record<string, (args?: unknown) => Promise<unknown>>>;
+}
+
+describe("scopedDb: confinement of non-scoped models and raw SQL", () => {
+  it("rejects Store, User, Session, AuditLog and AttributeDefinition access", async () => {
     const [a, b] = await makeStores(2);
+    const db = untyped(scopedDb(a.id));
+    await expect(db.store.findUnique({ where: { id: b.id }, include: { orders: true } })).rejects.toThrow(
+      StoreScopeError,
+    );
+    await expect(db.store.update({ where: { id: b.id }, data: { products: { deleteMany: {} } } })).rejects.toThrow(
+      StoreScopeError,
+    );
+    await expect(db.store.count()).rejects.toThrow(StoreScopeError);
+    await expect(db.user.findMany()).rejects.toThrow(StoreScopeError);
+    await expect(db.session.deleteMany()).rejects.toThrow(StoreScopeError);
+    await expect(db.auditLog.findMany()).rejects.toThrow(StoreScopeError);
+    await expect(db.attributeDefinition.findMany()).rejects.toThrow(StoreScopeError);
+    expect((await unscopedDb.store.findUniqueOrThrow({ where: { id: b.id } })).id).toBe(b.id);
+  });
+
+  it("rejects raw SQL", async () => {
+    const [a] = await makeStores(1);
+    const db = scopedDb(a.id) as unknown as Record<string, (...args: unknown[]) => Promise<unknown>>;
+    await expect(db.$queryRaw`SELECT 1`).rejects.toThrow(StoreScopeError);
+    await expect(db.$executeRaw`SELECT 1`).rejects.toThrow(StoreScopeError);
+    await expect(db.$queryRawUnsafe("SELECT 1")).rejects.toThrow(StoreScopeError);
+    await expect(db.$executeRawUnsafe('DELETE FROM "Category"')).rejects.toThrow(StoreScopeError);
+  });
+
+  it("allows scalar reads of reference models", async () => {
+    const [a] = await makeStores(1);
     const db = scopedDb(a.id);
-    expect((await db.productType.findMany()).length).toBe(7);
-    expect(await db.store.count()).toBe(2);
-    expect((await db.store.findUnique({ where: { id: b.id } }))?.id).toBe(b.id);
-    expect(await db.user.count()).toBe(await unscopedDb.user.count());
+    expect(await db.productType.count()).toBe(7);
+    expect((await db.currency.findUniqueOrThrow({ where: { code: "SYP" } })).code).toBe("SYP");
+    const syria = await db.country.findFirstOrThrow({ where: { isoCode: "SY" }, select: { id: true } });
+    expect(await db.city.count({ where: { countryId: syria.id, OR: [{ enabled: true }] } })).toBe(14);
+    expect((await db.plan.findMany({ orderBy: { key: "asc" } })).length).toBeGreaterThan(0);
+    expect((await db.addOn.groupBy({ by: ["featureKey"], _count: { _all: true } })).length).toBe(5);
+    expect((await db.platformSetting.aggregate({ _count: { _all: true } }))._count._all).toBe(1);
+  });
+
+  it("rejects relation access from reference models (it would reach every store's rows)", async () => {
+    const [a, b] = await makeStores(2);
+    const pt = await unscopedDb.productType.findFirstOrThrow();
+    await scopedDb(b.id).product.create({ data: { productTypeId: pt.id, nameAr: "foreign", priceMinor: 1 } });
+    const db = untyped(scopedDb(a.id));
+    await expect(db.productType.findMany({ include: { products: true } })).rejects.toThrow(StoreScopeError);
+    await expect(db.productType.findMany({ select: { products: true } })).rejects.toThrow(StoreScopeError);
+    await expect(db.productType.findMany({ select: { _count: true } })).rejects.toThrow(StoreScopeError);
+    await expect(db.currency.findMany({ where: { stores: { some: { id: b.id } } } })).rejects.toThrow(StoreScopeError);
+    await expect(db.city.findMany({ where: { AND: [{ orders: { some: {} } }] } })).rejects.toThrow(StoreScopeError);
+    await expect(db.plan.findMany({ orderBy: { stores: { _count: "desc" } } })).rejects.toThrow(StoreScopeError);
+  });
+
+  it("rejects writes to reference models", async () => {
+    const [a] = await makeStores(1);
+    const db = untyped(scopedDb(a.id));
+    await expect(db.currency.updateMany({ data: { enabled: false } })).rejects.toThrow(StoreScopeError);
+    await expect(db.productType.create({ data: { key: "x", nameAr: "x", nameEn: "x" } })).rejects.toThrow(
+      StoreScopeError,
+    );
+    await expect(db.city.deleteMany()).rejects.toThrow(StoreScopeError);
+    await expect(
+      db.platformSetting.upsert({ where: { key: "k" }, create: { key: "k", value: 1 }, update: { value: 1 } }),
+    ).rejects.toThrow(StoreScopeError);
+    expect(await unscopedDb.currency.count({ where: { enabled: false } })).toBe(0);
+  });
+});
+
+type IsolationCase = {
+  model: "product" | "order" | "offer" | "storeFeature";
+  /** Create a row owned by `storeId` with valid required fields; returns its id. */
+  create: (storeId: string) => Promise<string>;
+  update: Record<string, unknown>;
+  /** A column whose value must survive the attempted cross-store update. */
+  field: string;
+};
+
+const ISOLATION_CASES: IsolationCase[] = [
+  {
+    model: "product",
+    create: async (storeId) => {
+      const pt = await unscopedDb.productType.findFirstOrThrow();
+      const row = await scopedDb(storeId).product.create({
+        data: { productTypeId: pt.id, nameAr: "حذاء", priceMinor: 5000 },
+      });
+      return row.id;
+    },
+    update: { nameAr: "hijacked" },
+    field: "nameAr",
+  },
+  {
+    model: "order",
+    create: async (storeId) => {
+      const db = scopedDb(storeId);
+      const method = await db.deliveryMethod.create({ data: { type: "pickup", nameAr: "استلام" } });
+      const currency = await unscopedDb.currency.findUniqueOrThrow({ where: { code: "SYP" } });
+      const row = await db.order.create({
+        data: {
+          orderNumber: 1001,
+          customerName: "زبون",
+          customerPhone: "+963900000000",
+          deliveryMethodId: method.id,
+          subtotalMinor: 5000,
+          totalMinor: 5000,
+          currencyId: currency.id,
+        },
+      });
+      return row.id;
+    },
+    update: { customerName: "hijacked" },
+    field: "customerName",
+  },
+  {
+    model: "offer",
+    create: async (storeId) => {
+      const row = await scopedDb(storeId).offer.create({
+        data: { nameAr: "عرض", type: "percentage", value: 10, target: "all_products", startsAt: new Date() },
+      });
+      return row.id;
+    },
+    update: { nameAr: "hijacked" },
+    field: "nameAr",
+  },
+  {
+    model: "storeFeature",
+    create: async (storeId) => {
+      const row = await scopedDb(storeId).storeFeature.create({ data: { featureKey: "offers" } });
+      return row.id;
+    },
+    update: { featureKey: "hijacked" },
+    field: "featureKey",
+  },
+];
+
+describe("scopedDb: store A cannot read or modify store B's products, orders, offers or settings", () => {
+  it.each(ISOLATION_CASES)("$model", async ({ model, create, update, field }) => {
+    const [a, b] = await makeStores(2);
+    const id = await create(b.id);
+    const before = await untyped(unscopedDb)[model].findUniqueOrThrow({ where: { id } });
+    const dbA = untyped(scopedDb(a.id));
+    expect(await dbA[model].findMany()).toEqual([]);
+    expect(await dbA[model].findUnique({ where: { id } })).toBeNull();
+    expect(await dbA[model].count()).toBe(0);
+    expect(await dbA[model].updateMany({ where: { id }, data: update })).toEqual({ count: 0 });
+    await expect(dbA[model].update({ where: { id }, data: update })).rejects.toThrow();
+    await expect(dbA[model].delete({ where: { id } })).rejects.toThrow();
+    expect(await dbA[model].deleteMany({ where: { id } })).toEqual({ count: 0 });
+    const after = (await untyped(unscopedDb)[model].findUniqueOrThrow({ where: { id } })) as Record<string, unknown>;
+    expect(after).toEqual(before);
+    expect(after[field]).toBe((before as Record<string, unknown>)[field]);
+    // Store B still sees its own row.
+    expect(await untyped(scopedDb(b.id))[model].count()).toBe(1);
   });
 });
 

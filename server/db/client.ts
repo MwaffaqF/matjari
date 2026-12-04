@@ -15,10 +15,24 @@
  *     - a `storeId` that differs from the scope in `where` or in `data` (create, update,
  *       updateMany, upsert.create, upsert.update), or any write through the `store` relation
  *       field, throws `StoreScopeError` before a query is sent.
- *   Models not in the list pass through unchanged. Unknown operations on scoped models throw.
+ *   Every other model operation is confined too (scopedDb is a confinement boundary):
+ *     - platform reference models (`REFERENCE_MODELS`: Currency, Country, City, Plan, AddOn,
+ *       ProductType, PlatformSetting) are READ-ONLY (find*, count, aggregate, groupBy) and
+ *       SCALAR-ONLY: `include` or a relation field in select/where/having/orderBy/cursor throws
+ *       (those relations lead to every store's data); writes throw `StoreScopeError`;
+ *     - all other models (Store, User, Session, AuditLog, AttributeDefinition, and any model added
+ *       later) throw `StoreScopeError` and are absent from the `ScopedDb` type. Store-facing code
+ *       reads its own Store row through guarded `unscopedDb` paths, never through scopedDb.
+ *       AttributeDefinition (optional storeId) is excluded until store-aware handling exists;
+ *     - raw SQL ($queryRaw, $queryRawUnsafe, $executeRaw, $executeRawUnsafe, $queryRawTyped,
+ *       $runCommandRaw) throws `StoreScopeError` and is absent from the type;
+ *     - unknown operations on scoped models throw.
  *
- * LIMITATION - nested relation reads and writes are NOT scoped. Only the top-level model of a
- * call is rewritten. For example, in
+ * LIMITATION - nested relation reads and writes on SCOPED models are NOT scoped. Only the
+ * top-level model of a call is rewritten. An `include`/`select` from a scoped row follows its
+ * relations unfiltered (e.g. `product.findMany({ include: { productType: { include: { products: true } } } })`
+ * or `storeMember` -> `user` -> `memberships` -> `store` would reach other stores' rows), so store
+ * code must only include relations that point to its own store's rows. Likewise, in
  *     scopedDb(id).product.create({ data: { ..., images: { create: [{ url }] } } })
  * the nested ProductImage rows get no storeId injected (and `include`/`select` of relations are
  * not filtered). Callers must set `storeId` explicitly on nested rows, or (preferred) create the
@@ -61,6 +75,30 @@ export const STORE_SCOPED_MODELS = [
 
 export type StoreScopedModel = (typeof STORE_SCOPED_MODELS)[number];
 
+/** Platform reference models that scoped code may read (never write) through scopedDb. */
+export const REFERENCE_MODELS = [
+  "Currency",
+  "Country",
+  "City",
+  "Plan",
+  "AddOn",
+  "ProductType",
+  "PlatformSetting",
+] as const satisfies readonly Prisma.ModelName[];
+
+export type ReferenceModel = (typeof REFERENCE_MODELS)[number];
+
+const REFERENCE_READ_OPERATIONS = [
+  "findUnique",
+  "findUniqueOrThrow",
+  "findFirst",
+  "findFirstOrThrow",
+  "findMany",
+  "count",
+  "aggregate",
+  "groupBy",
+] as const;
+
 /** Thrown when a scoped call tries to read or write outside its store. */
 export class StoreScopeError extends Error {
   constructor(message: string) {
@@ -74,6 +112,64 @@ export class StoreScopeError extends Error {
 // ---------------------------------------------------------------------------
 
 const SCOPED = new Set<string>(STORE_SCOPED_MODELS);
+const REFERENCE = new Set<string>(REFERENCE_MODELS);
+const READ_OPERATIONS = new Set<string>(REFERENCE_READ_OPERATIONS);
+
+/** Scalar columns of each reference model; anything else in args is a relation (which could reach store data). */
+const REFERENCE_SCALARS: Record<ReferenceModel, ReadonlySet<string>> = {
+  Currency: new Set(Object.values(Prisma.CurrencyScalarFieldEnum)),
+  Country: new Set(Object.values(Prisma.CountryScalarFieldEnum)),
+  City: new Set(Object.values(Prisma.CityScalarFieldEnum)),
+  Plan: new Set(Object.values(Prisma.PlanScalarFieldEnum)),
+  AddOn: new Set(Object.values(Prisma.AddOnScalarFieldEnum)),
+  ProductType: new Set(Object.values(Prisma.ProductTypeScalarFieldEnum)),
+  PlatformSetting: new Set(Object.values(Prisma.PlatformSettingScalarFieldEnum)),
+};
+
+const LOGICAL_KEYS = new Set(["AND", "OR", "NOT"]);
+const AGGREGATE_KEYS = new Set(["_count", "_avg", "_sum", "_min", "_max"]);
+
+/**
+ * Reference models relate to store data (ProductType.products, City.orders, Currency.stores, ...),
+ * so reads through scopedDb may only touch their scalar columns: no `include`, no relation
+ * fields in select/where/having/orderBy/cursor.
+ */
+function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string, args: unknown): void {
+  const scalars = REFERENCE_SCALARS[model];
+  const reject = (place: string): never => {
+    throw new StoreScopeError(
+      `${model}.${operation}: ${place} reaches a relation; reference models expose only scalar columns on scopedDb`,
+    );
+  };
+  const checkFilter = (value: unknown, place: string): void => {
+    if (Array.isArray(value)) return value.forEach((v) => checkFilter(v, place));
+    if (!isObj(value)) return;
+    for (const [key, inner] of Object.entries(value)) {
+      if (scalars.has(key)) continue;
+      if (LOGICAL_KEYS.has(key)) checkFilter(inner, place);
+      else if (key.includes("_") && isObj(inner) && Object.keys(inner).every((k) => scalars.has(k))) continue;
+      else reject(`${place}.${key}`);
+    }
+  };
+  const checkOrderBy = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(checkOrderBy);
+    if (!isObj(value)) return;
+    for (const [key, inner] of Object.entries(value)) {
+      if (scalars.has(key)) continue;
+      if (AGGREGATE_KEYS.has(key) && isObj(inner) && Object.keys(inner).every((k) => scalars.has(k))) continue;
+      reject(`orderBy.${key}`);
+    }
+  };
+  if (!isObj(args)) return;
+  if (args.include !== undefined) reject("include");
+  if (isObj(args.select)) {
+    for (const key of Object.keys(args.select)) if (!scalars.has(key)) reject(`select.${key}`);
+  }
+  checkFilter(args.where, "where");
+  checkFilter(args.having, "having");
+  checkFilter(args.cursor, "cursor");
+  checkOrderBy(args.orderBy);
+}
 
 type Obj = Record<string, unknown>;
 
@@ -156,7 +252,10 @@ function checkUpdateData(data: unknown, ctx: Ctx, place: string): unknown {
 
 type QueryFn = (args: unknown, internalParams?: unknown) => Promise<unknown>;
 
-function scopeOperation(params: { model: string; operation: string; args: unknown; query: unknown }, storeId: string) {
+function scopeOperation(
+  params: { model: string; operation: string; args: unknown; query: unknown },
+  storeId: string,
+): Promise<unknown> {
   const { model, operation } = params;
   const query = params.query as QueryFn;
   const ctx: Ctx = { storeId, model, operation };
@@ -211,11 +310,24 @@ function buildScopedClient(storeId: string) {
   return unscopedDb.$extends({
     name: "store-scope",
     query: {
-      $allModels: {
-        $allOperations(params) {
-          if (!SCOPED.has(params.model)) return params.query(params.args);
-          return scopeOperation(params, storeId) as ReturnType<typeof params.query>;
-        },
+      // Top-level $allOperations sees model operations AND raw operations ($queryRaw, ...),
+      // so everything not explicitly allowed below is rejected (fail closed).
+      $allOperations(params) {
+        const { model, operation } = params;
+        if (model === undefined) {
+          throw new StoreScopeError(`${operation}: raw queries are not available on scopedDb`);
+        }
+        if (SCOPED.has(model)) {
+          return scopeOperation({ ...params, model }, storeId);
+        }
+        if (REFERENCE.has(model)) {
+          if (READ_OPERATIONS.has(operation)) {
+            assertReferenceArgsScalarOnly(model as ReferenceModel, operation, params.args);
+            return params.query(params.args);
+          }
+          throw new StoreScopeError(`${model}.${operation}: reference models are read-only on scopedDb`);
+        }
+        throw new StoreScopeError(`${model}.${operation}: model is not available on scopedDb; use a guarded unscopedDb path`);
       },
     },
   });
@@ -270,8 +382,17 @@ type TransactionOptions = {
   isolationLevel?: Prisma.TransactionIsolationLevel;
 };
 
-type ScopedClientBase = Omit<ExtendedClient, ScopedKey | "$transaction"> & {
+type ReferenceKey = Uncapitalize<ReferenceModel>;
+type AnyModelKey = Uncapitalize<Prisma.ModelName>;
+type RawMethod = "$queryRaw" | "$queryRawUnsafe" | "$executeRaw" | "$executeRawUnsafe" | "$queryRawTyped" | "$runCommandRaw";
+
+type ReferenceDelegate<D> = Pick<D, Extract<keyof D, (typeof REFERENCE_READ_OPERATIONS)[number]>>;
+
+/** Every model delegate and raw method is removed, then only scoped and read-only reference delegates are added back. */
+type ScopedClientBase = Omit<ExtendedClient, AnyModelKey | RawMethod | "$transaction"> & {
   [K in ScopedKey]: ScopedDelegate<ExtendedClient[K]>;
+} & {
+  [K in ReferenceKey]: ReferenceDelegate<ExtendedClient[K]>;
 };
 
 /** Client returned by `scopedDb(storeId)`. */
