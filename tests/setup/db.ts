@@ -1,15 +1,6 @@
 import { execSync } from "node:child_process";
-import { loadEnvFile } from "node:process";
 import pg from "pg";
-
-function testDatabaseUrl(): string {
-  try {
-    loadEnvFile(".env");
-  } catch {
-    // no .env file; rely on the process environment
-  }
-  return process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/matjari_test";
-}
+import { assertTestDatabaseUrl, resolveTestDatabaseUrl } from "./test-db-url";
 
 /**
  * Vitest globalSetup: recreate the test database schema from migrations.
@@ -18,11 +9,7 @@ function testDatabaseUrl(): string {
  * Refuses to touch any database whose name does not end in `_test`.
  */
 export async function resetTestDb(): Promise<void> {
-  const url = testDatabaseUrl();
-  const dbName = new URL(url).pathname.replace(/^\//, "");
-  if (!dbName.endsWith("_test")) {
-    throw new Error(`Refusing to reset "${dbName}": test database name must end in "_test"`);
-  }
+  const url = resolveTestDatabaseUrl();
   const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
@@ -40,6 +27,8 @@ export async function resetTestDb(): Promise<void> {
 
 /** Truncate every table except _prisma_migrations. Use in beforeEach for DB tests. */
 export async function truncateAll(): Promise<void> {
+  // Guard the URL unscopedDb actually connects to, not a separately resolved one.
+  assertTestDatabaseUrl(process.env.DATABASE_URL);
   const { unscopedDb } = await import("@/server/db/client");
   const rows = await unscopedDb.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
