@@ -1,3 +1,4 @@
+import "server-only";
 import { hash, verify } from "@node-rs/argon2";
 
 // 2 = Algorithm.Argon2id (the const enum cannot be imported under isolatedModules)
