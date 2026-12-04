@@ -7,7 +7,8 @@ import { isStrongEnough } from "./signup";
 /**
  * Changes a user's password after checking the current one, clears `mustChangePassword`, and
  * deletes the user's other sessions. Pass `currentSessionId` to keep the session making the
- * change; without it every session of the user is deleted.
+ * change; without it every session of the user is deleted. Throws AuthError("same_password") if
+ * the new password equals the current one.
  */
 export async function changePassword(
   userId: string,
@@ -20,6 +21,11 @@ export async function changePassword(
     throw new AuthError("invalid_credentials");
   }
   if (!isStrongEnough(next)) throw new AuthError("weak_password");
+  // Keeping the same password would clear a forced change while keeping a temporary password
+  // an admin knows.
+  if (next === current || (await verifyPassword(user.passwordHash, next))) {
+    throw new AuthError("same_password");
+  }
 
   const passwordHash = await hashPassword(next);
   await unscopedDb.$transaction([

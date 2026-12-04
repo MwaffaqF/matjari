@@ -4,6 +4,7 @@ export type AuthErrorCode =
   | "identifier_taken"
   | "invalid_identifier"
   | "weak_password"
+  | "same_password"
   | "invalid_credentials"
   | "rate_limited";
 

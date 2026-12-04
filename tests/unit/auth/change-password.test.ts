@@ -53,4 +53,17 @@ describe("changePassword", () => {
     expect(after.passwordHash).toBe(u.passwordHash);
     expect(await validateSessionToken(s.token)).not.toBeNull();
   });
+
+  it("refuses to keep the same password, so a forced change cannot be skipped", async () => {
+    const u = await registerOwner({ name: "a", identifier: "a@x.com", password: "temp-pass-1", countryIso: SY });
+    await unscopedDb.user.update({ where: { id: u.id }, data: { mustChangePassword: true } });
+    const s = await login({ identifier: "a@x.com", password: "temp-pass-1", countryIso: SY });
+
+    await expect(changePassword(u.id, "temp-pass-1", "temp-pass-1")).rejects.toMatchObject({ code: "same_password" });
+
+    const after = await unscopedDb.user.findUniqueOrThrow({ where: { id: u.id } });
+    expect(after.mustChangePassword).toBe(true);
+    expect(after.passwordHash).toBe(u.passwordHash);
+    expect(await validateSessionToken(s.token)).not.toBeNull();
+  });
 });
