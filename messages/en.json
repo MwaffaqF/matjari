@@ -1,0 +1,20 @@
+{
+  "common": {
+    "appName": "Matjari",
+    "language": "Language",
+    "switchLanguageTo": "العربية",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
+  },
+  "marketing": {
+    "pitch": "Create your online store in minutes and start selling to your customers.",
+    "createStore": "Create your store"
+  },
+  "sections": {
+    "admin": "Admin panel",
+    "dashboard": "Merchant dashboard",
+    "storefront": "Store: {slug}"
+  }
+}

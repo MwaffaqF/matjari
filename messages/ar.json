@@ -1,0 +1,20 @@
+{
+  "common": {
+    "appName": "متجري",
+    "language": "اللغة",
+    "switchLanguageTo": "English",
+    "theme": "المظهر",
+    "themeLight": "فاتح",
+    "themeDark": "داكن",
+    "themeSystem": "النظام"
+  },
+  "marketing": {
+    "pitch": "أنشئ متجرك الإلكتروني خلال دقائق وابدأ البيع لعملائك.",
+    "createStore": "إنشاء متجرك"
+  },
+  "sections": {
+    "admin": "لوحة الإدارة",
+    "dashboard": "لوحة التاجر",
+    "storefront": "المتجر: {slug}"
+  }
+}
