@@ -109,7 +109,7 @@ Rule: pages and server actions never call Prisma directly. They call functions i
 | Framework | Next.js (App Router), TypeScript, React Server Components, Server Actions |
 | Database | PostgreSQL |
 | ORM | Prisma |
-| Auth | Auth.js (email + password and phone + password for owners; admin accounts created by admins) |
+| Auth | Small built-in session auth (Argon2 password hashes, database sessions, host-only cookies). Owners log in with email or phone + password; admin accounts are created by admins. Chosen over Auth.js/Better Auth because phone + password without SMS codes does not fit those libraries cleanly. |
 | Styling | Tailwind CSS, using logical properties (`ms-`, `me-`, `ps-`, `pe-`) so RTL works without separate styles |
 | UI kit | shadcn/ui (Radix) components, adapted for RTL |
 | i18n | next-intl, locales `ar` (default) and `en` |
@@ -294,7 +294,7 @@ Every new store needs admin approval before the owner can access it (decided by 
 
 **Phase 1: MVP**
 
-- Project setup: Next.js, Prisma, PostgreSQL, Auth.js, Tailwind, next-intl, themes, host-based routing, store-scoped data layer with isolation tests.
+- Project setup: Next.js, Prisma, PostgreSQL, session auth, Tailwind, next-intl, themes, host-based routing, store-scoped data layer with isolation tests.
 - Store onboarding and settings (identity, contact, social links, services, delivery and cities).
 - Product types (seeded), categories, products with images and variants.
 - Offers (percentage and fixed, on all, categories or products, scheduled, occasion banner).
