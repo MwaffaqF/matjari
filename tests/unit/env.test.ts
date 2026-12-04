@@ -1,0 +1,13 @@
+import { describe, expect, it } from "vitest";
+import { parseEnv } from "@/server/env";
+
+describe("parseEnv", () => {
+  it("throws when ROOT_DOMAIN is missing", () => {
+    expect(() => parseEnv({ DATABASE_URL: "postgres://x", NODE_ENV: "test" })).toThrow(/ROOT_DOMAIN/);
+  });
+  it("parses a valid environment", () => {
+    expect(
+      parseEnv({ DATABASE_URL: "postgres://x", ROOT_DOMAIN: "matjari.localhost:3000", NODE_ENV: "test" }).ROOT_DOMAIN,
+    ).toBe("matjari.localhost:3000");
+  });
+});
