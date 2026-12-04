@@ -6,7 +6,8 @@ export type AuthErrorCode =
   | "weak_password"
   | "same_password"
   | "invalid_credentials"
-  | "rate_limited";
+  | "rate_limited"
+  | "forbidden";
 
 /** Expected authentication failure. `code` is safe to map to a user-facing message. */
 export class AuthError extends Error {

@@ -3,11 +3,16 @@ import { parseEnv } from "@/server/env";
 
 describe("parseEnv", () => {
   it("throws when ROOT_DOMAIN is missing", () => {
-    expect(() => parseEnv({ DATABASE_URL: "postgres://x", NODE_ENV: "test" })).toThrow(/ROOT_DOMAIN/);
+    expect(() => parseEnv({ DATABASE_URL: "postgres://x", AUDIT_SALT: "0123456789abcdef", NODE_ENV: "test" })).toThrow(/ROOT_DOMAIN/);
   });
   it("parses a valid environment", () => {
     expect(
-      parseEnv({ DATABASE_URL: "postgres://x", ROOT_DOMAIN: "matjari.localhost:3000", NODE_ENV: "test" }).ROOT_DOMAIN,
+      parseEnv({ DATABASE_URL: "postgres://x", ROOT_DOMAIN: "matjari.localhost:3000", AUDIT_SALT: "0123456789abcdef", NODE_ENV: "test" }).ROOT_DOMAIN,
     ).toBe("matjari.localhost:3000");
+  });
+  it("throws when AUDIT_SALT is missing or too short", () => {
+    const base = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", NODE_ENV: "test" };
+    expect(() => parseEnv(base)).toThrow(/AUDIT_SALT/);
+    expect(() => parseEnv({ ...base, AUDIT_SALT: "short" })).toThrow(/AUDIT_SALT/);
   });
 });

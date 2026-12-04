@@ -18,6 +18,7 @@ export default defineConfig({
     env: {
       DATABASE_URL: resolveTestDatabaseUrl(),
       ROOT_DOMAIN: "matjari.localhost:3000",
+      AUDIT_SALT: "test-audit-salt-0123456789",
       SEED_ADMIN_EMAIL: "admin@matjari.localhost",
       SEED_ADMIN_PASSWORD: "change-me-please",
     },

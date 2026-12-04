@@ -4,6 +4,7 @@ import { z } from "zod";
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   ROOT_DOMAIN: z.string().min(1),
+  AUDIT_SALT: z.string().min(16),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
