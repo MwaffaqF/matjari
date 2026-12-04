@@ -1,7 +1,7 @@
 # Matjari (متجري) — Platform Design
 
 Date: 2026-12-04
-Status: Draft, awaiting approval
+Status: Awaiting owner approval
 
 ## 1. Intent
 
@@ -26,7 +26,7 @@ The platform has three sides:
 
 ### Goals (first version)
 
-1. A store owner can sign up, brand the store, add categories and products, and share a working store link in under 15 minutes, on a phone.
+1. A store owner can send a store request in a few minutes on a phone. Once the platform admin approves it, the owner can brand the store, add categories and products, and share a working store link in under 15 minutes.
 2. A customer can go from opening the store link to a confirmed order in three screens or fewer: browse, cart sheet, one-form checkout.
 3. Owners see and manage new orders from the dashboard on a phone.
 4. The platform admin can see all stores, suspend or reactivate them, switch add-ons on and off, and read an audit log.
@@ -138,7 +138,7 @@ A user account can belong to more than one store (for owners who run two shops);
 Store-scoped entities carry `storeId`. All entities have `createdAt` and `updatedAt`.
 
 - **User**: name, email (optional), phone (optional; at least one required), password hash, platformRole (`none` / `support` / `admin`), preferred locale and theme.
-- **Store**: slug (unique, lowercase Latin letters, digits and hyphens), status (`pending` / `active` / `suspended`), name (ar, en), description (ar, en), logo, cover image, brand colors (primary, accent), default locale, currency, country, contact phone, WhatsApp number, email, address (optional), map link (optional), social links (Instagram, Facebook, TikTok, Snapchat, X, website), services offered (a list of short bilingual text items, e.g. "gift wrapping", "home delivery").
+- **Store**: slug (unique, lowercase Latin letters, digits and hyphens), status (`pending` / `active` / `rejected` / `suspended`), request info (business type, short note from the owner, rejection reason if rejected), name (ar, en), description (ar, en), logo, cover image, brand colors (primary, accent), default locale, currency (one of the currencies the admin has enabled), country, contact phone, WhatsApp number, email, address (optional), map link (optional), social links (Instagram, Facebook, TikTok, Snapchat, X, website), services offered (a list of short bilingual text items, e.g. "gift wrapping", "home delivery").
 - **StoreMember**: user, store, role (`owner` / `staff`).
 - **ProductType** (platform-level templates, managed by the admin): name (ar, en), and an ordered list of **AttributeDefinitions**: key, label (ar, en), kind (`text`, `number`, `select`, `multi-select`, `color`), options (for select kinds, each bilingual), `isVariant` (whether it creates purchasable variants, e.g. shoe size and color) and `required`.
   Seed types: General, Clothing, Shoes, Electronics, Food & Groceries, Cosmetics, Accessories.
@@ -148,7 +148,8 @@ Store-scoped entities carry `storeId`. All entities have `createdAt` and `update
 - **ProductVariant**: product, combination of variant attribute values (e.g. size 42 + color black), price override (optional), stock (optional), SKU (optional), active flag.
 - **Offer**: store, name (ar, en), type (`percentage` / `fixed_amount`), value, target (`all_products` / `categories` / `products`), target IDs, starts at, ends at (optional), occasion label (optional, bilingual, e.g. "Eid offers"), banner image (optional), show banner on storefront flag, active flag.
 - **DeliveryMethod**: store, type (`pickup` / `store_delivery` / `courier`), name (ar, en), active flag, and per-city fees.
-- **City** (platform-level list per country, bilingual) and **StoreCity**: which cities a store delivers to, and the delivery fee per city per delivery method.
+- **Currency** (platform-level, managed by the admin): ISO code (e.g. SYP, USD), name (ar, en), symbol (ar, en), decimal places, symbol position, enabled flag. Countries list which currencies their stores may choose.
+- **Country**, **Region** (governorate) and **City** (platform-level, bilingual, managed by the admin; cities belong to a region, which helps the city picker group and search) and **StoreCity**: which cities a store delivers to, and the delivery fee per city per delivery method.
 - **Order**: store, order number (sequential per store, e.g. #1001), customer name, customer phone, delivery method, city, address details (free text, optional), customer note (optional), status, item subtotal, discount total, delivery fee, total, currency, locale used, created from IP hash (for abuse limits).
 - **OrderItem**: order, product, variant, snapshot of name, attributes and image, unit price, applied offer, discounted unit price, quantity, line total. Snapshots keep orders accurate after products change.
 - **OrderStatusChange**: order, from, to, by user, note, time.
@@ -203,7 +204,9 @@ Store-scoped entities carry `storeId`. All entities have `createdAt` and `update
 ### 8.2 Onboarding (target: under 15 minutes on a phone)
 
 1. Sign up with phone or email and a password. Password reset: by email link when the account has an email; phone-only accounts are reset by platform support in the first version (the login page shows a "Forgot password? Contact us on WhatsApp" link). Self-service SMS/WhatsApp OTP reset is a phase 2 item, because it needs a paid messaging provider.
-2. Store name (Arabic, and optionally English), store link (slug suggested from the name, checked for availability), country and currency.
+2. Store name (Arabic, and optionally English), store link (slug suggested from the name, checked for availability), country, currency, business type and an optional note to the Matjari team. Submitting this sends the **store request**.
+   *Waiting for approval:* the owner can log in but sees only a "Your request is being reviewed" screen with the request details and a WhatsApp contact link; there is no access to the store dashboard and the store link shows a neutral "coming soon" page. When the admin approves, the owner gets full dashboard access (and an email, if the account has one; the status screen updates on next visit). If rejected, the owner sees the reason and can edit and resend the request.
+   *After approval, the setup continues:*
 3. Logo, cover photo and brand color (pick from presets or enter custom; logo colors can be suggested from the uploaded logo).
 4. Optional: paste Instagram/Facebook links (see section 11).
 5. Choose delivery methods and cities with fees (defaults: pickup on, delivery off).
@@ -212,7 +215,7 @@ Store-scoped entities carry `storeId`. All entities have `createdAt` and `update
 
 A checklist on Home shows any steps not yet completed.
 
-Whether new stores go live immediately or wait for admin approval is a platform setting (section 9). Default: wait for approval.
+Every new store needs admin approval before the owner can access it (decided by the owner of Matjari).
 
 ### 8.3 Sections
 
@@ -228,26 +231,30 @@ Whether new stores go live immediately or wait for admin approval is a platform 
 ## 9. Platform admin
 
 - **Overview:** number of stores by status, new stores this week, orders across the platform today and this week, stores needing attention (pending approval, inactive for 30+ days). A customer "report this store" feature is not in the first version.
+- **Store requests:** a queue of pending requests with the owner's details, store name, link, business type and note; approve, or reject with a reason.
 - **Stores:** list with search and filters; store detail with profile, members, plan, enabled add-ons, order and product counts, recent activity; actions: approve, suspend (with reason; the storefront shows a neutral "temporarily unavailable" page), reactivate, change plan, enable or disable add-ons (with optional expiry), impersonate the owner for support (shown with a banner, every action logged).
 - **Accounts:** list of users, their stores, last login; reset password, deactivate.
 - **Product types:** create and edit the platform product-type templates and their attributes.
-- **Locations:** manage countries and cities (bilingual).
+- **Locations:** manage countries, regions and cities (bilingual).
+- **Currencies:** add, edit, enable and disable currencies (code, names, symbol, decimal places), and set which currencies each country allows.
 - **Plans and add-ons:** define plans and which features each plan includes; define add-ons.
 - **Audit log:** filterable by store, user, action and date.
-- **Platform settings:** require approval for new stores, supported countries and currencies, default plan.
+- **Platform settings:** supported countries, default plan, WhatsApp support number shown to owners.
 
 ## 10. Plans, add-ons and feature switches
 
 - Every optional feature has a **feature key**. A store's effective features = features included in its plan + add-ons enabled for that store (`StoreFeature`), minus anything expired.
 - Server code checks features with one function (e.g. `hasFeature(store, "custom_domain")`) and the UI hides what is off. Pages behind a disabled feature return "not found" on the storefront and an "upgrade" notice in the dashboard.
 - First version ships the switch mechanism and these keys (implementation of the feature itself is in brackets when it is later):
-  - `offers` (included in the first version)
+  - `offers` (first version)
   - `store_info_page` (first version)
-  - `staff_accounts` (first version)
+  - `extra_staff_accounts` (first version; see the staff limit below)
   - `custom_domain` (later)
   - `whatsapp_order_notifications` (later)
   - `advanced_analytics` (later)
   - `remove_matjari_branding` (first version; hides "Powered by Matjari" in the storefront footer)
+- Plans also carry limits. First version has one limit: **staff accounts per store**.
+- **Default plan (seeded):** offers, store info page; one account per store (the store manager, who is the owner); "Powered by Matjari" shown in the storefront footer. Extra staff accounts and removing the branding are paid add-ons or higher plans.
 - Payment for plans and add-ons is handled outside the system in the first version; the admin switches them on manually.
 
 ## 11. Importing store details from social links
@@ -308,8 +315,8 @@ These were not discussed and were chosen as sensible defaults:
 
 1. One offer per item, no stacking: if several offers apply, the item gets the one that gives the lowest price.
 2. Orders are cash on delivery or pay on pickup; no online payments in the first version.
-3. New stores wait for admin approval by default (a platform setting can make them go live immediately).
-4. Each store has one currency, set at signup from its country.
+3. While a request is pending, the owner sees only a status screen (no dashboard), and the store link shows "coming soon". Rejected requests can be edited and resent.
+4. Each store has one currency, chosen at signup from the currencies the admin has enabled for its country.
 5. Western digits in both languages by default.
 6. One level of category nesting.
 7. Product types are platform templates; stores can add their own extra attributes.
@@ -319,11 +326,37 @@ These were not discussed and were chosen as sensible defaults:
 11. Support staff impersonation is read-only; only platform admins can impersonate with full access.
 12. Phone-only owner accounts reset passwords through platform support in the first version; OTP reset comes later.
 13. No "report this store" feature in the first version.
-14. Money is stored as integers in the currency's smallest unit, with the number of decimals taken from the currency (2 for most, 3 for KWD, BHD, OMR, JOD).
+14. Money is stored as integers in the currency's smallest unit, with the number of decimal places taken from the admin's currency settings.
+15. "One store manager account" on the default plan is read as: the owner's account is the only account; adding any staff member needs the add-on. It is stored as a number on the plan, so changing it to "owner + 1 manager" is a setting, not a code change.
+16. Seed currencies: Syrian pound (SYP) and US dollar (USD), both editable by the admin. Seed locations: Syria, its 14 governorates and the main cities listed in Appendix A.
 
 ## 17. Left to the builder
 
 - Exact visual design (spacing, typography scale, component styling) within the principles above.
 - Choice of managed PostgreSQL and object-storage providers, and of hosting, until the owner decides.
 - Exact rate-limit numbers, image sizes and caching strategy.
-- Seed data contents (cities per country, product-type attributes) beyond the examples given.
+- Seed data contents (product-type attributes) beyond the examples given.
+- Data-residency and legal rules are out of scope for now (owner's decision).
+
+## Appendix A. Seed locations: Syria
+
+Grouped by governorate (region). Each entry gets Arabic and English names.
+
+| Governorate | Cities |
+|---|---|
+| Damascus (دمشق) | Damascus (دمشق) |
+| Rif Dimashq (ريف دمشق) | Douma (دوما), Jaramana (جرمانا), Sahnaya (صحنايا), Qudsaya (قدسيا), Al-Tall (التل), Yabroud (يبرود), Al-Nabk (النبك), Al-Qutayfah (القطيفة), Al-Kiswah (الكسوة), Zabadani (الزبداني), Darayya (داريا) |
+| Aleppo (حلب) | Aleppo (حلب), Manbij (منبج), Al-Bab (الباب), Azaz (أعزاز), Afrin (عفرين), Jarabulus (جرابلس), Al-Safira (السفيرة) |
+| Homs (حمص) | Homs (حمص), Al-Qusayr (القصير), Talkalakh (تلكلخ), Al-Rastan (الرستن), Tadmur / Palmyra (تدمر), Al-Mukharram (المخرم) |
+| Hama (حماة) | Hama (حماة), Salamiyah (السلمية), Masyaf (مصياف), Muhradah (محردة), Al-Suqaylabiyah (السقيلبية) |
+| Latakia (اللاذقية) | Latakia (اللاذقية), Jableh (جبلة), Al-Qardaha (القرداحة), Al-Haffah (الحفة) |
+| Tartus (طرطوس) | Tartus (طرطوس), Baniyas (بانياس), Safita (صافيتا), Duraykish (دريكيش), Al-Shaykh Badr (الشيخ بدر) |
+| Idlib (إدلب) | Idlib (إدلب), Ma'arrat al-Nu'man (معرة النعمان), Jisr al-Shughur (جسر الشغور), Saraqib (سراقب), Ariha (أريحا), Harem (حارم), Sarmada (سرمدا) |
+| Deir ez-Zor (دير الزور) | Deir ez-Zor (دير الزور), Al-Mayadin (الميادين), Al-Bukamal (البوكمال) |
+| Raqqa (الرقة) | Raqqa (الرقة), Al-Thawrah / Tabqa (الثورة / الطبقة), Tal Abyad (تل أبيض) |
+| Al-Hasakah (الحسكة) | Al-Hasakah (الحسكة), Qamishli (القامشلي), Ras al-Ayn (رأس العين), Al-Malikiyah (المالكية), Amuda (عامودا) |
+| Daraa (درعا) | Daraa (درعا), Izra' (إزرع), Al-Sanamayn (الصنمين), Nawa (نوى), Busra al-Sham (بصرى الشام), Jasim (جاسم) |
+| As-Suwayda (السويداء) | As-Suwayda (السويداء), Shahba (شهبا), Salkhad (صلخد) |
+| Quneitra (القنيطرة) | Quneitra (القنيطرة), Khan Arnabah (خان أرنبة) |
+
+The admin can add, rename or disable any city after launch.
