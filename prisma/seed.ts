@@ -214,13 +214,21 @@ export async function seed(db: Db): Promise<void> {
   }
 
   // The admin must change the seeded password at first login. Re-seeding an existing admin keeps
-  // their current password (and mustChangePassword state) on purpose: it only re-asserts the role.
-  const passwordHash = await hashPassword(adminPassword);
-  await db.user.upsert({
-    where: { email: adminEmail },
-    create: { name: "Admin", email: adminEmail, passwordHash, platformRole: "admin", mustChangePassword: true },
-    update: { platformRole: "admin" },
-  });
+  // their current password (and mustChangePassword state) on purpose.
+  // A user who already has the seed email but is not a platform admin (e.g. a merchant who signed up
+  // with it) is never promoted: the seed only creates the admin when the email is unused.
+  const existing = await db.user.findUnique({ where: { email: adminEmail } });
+  if (!existing) {
+    const passwordHash = await hashPassword(adminPassword);
+    await db.user.create({
+      data: { name: "Admin", email: adminEmail, passwordHash, platformRole: "admin", mustChangePassword: true },
+    });
+  } else if (existing.platformRole !== "admin") {
+    console.warn(
+      `SEED_ADMIN_EMAIL ${adminEmail} belongs to an existing user who is not a platform admin; ` +
+        "the user was not promoted. Choose another SEED_ADMIN_EMAIL to create the admin.",
+    );
+  }
 
   await db.platformSetting.upsert({
     where: { key: "supportWhatsapp" },
@@ -229,9 +237,15 @@ export async function seed(db: Db): Promise<void> {
   });
 }
 
-async function main(): Promise<void> {
-  const url = process.env.DATABASE_URL;
+/** The seed connects where migrations go (prisma.config.ts): DIRECT_URL when set, else DATABASE_URL. */
+export function seedDatabaseUrl(source: Record<string, string | undefined>): string {
+  const url = source.DIRECT_URL?.trim() || source.DATABASE_URL?.trim();
   if (!url) throw new Error("DATABASE_URL is not set");
+  return url;
+}
+
+async function main(): Promise<void> {
+  const url = seedDatabaseUrl(process.env);
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   try {
     await seed(db);

@@ -8,6 +8,6 @@ export default async function globalSetup(): Promise<void> {
   await resetTestDb();
   execSync("npx tsx --conditions=react-server prisma/seed.ts", {
     stdio: "pipe",
-    env: { ...process.env, DATABASE_URL: url },
+    env: { ...process.env, DATABASE_URL: url, DIRECT_URL: url },
   });
 }

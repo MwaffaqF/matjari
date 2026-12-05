@@ -15,7 +15,8 @@ In preview mode the whole platform lives on that one address:
 | `https://matjari-preview.vercel.app/_admin/login` | The platform admin              |
 | `https://matjari-preview.vercel.app/_s/{slug}`   | A store, e.g. `/_s/shoes-ali`    |
 
-Later, when you buy a domain, you switch to real addresses (`my.example.com`, `admin.example.com`,
+The preview address is for testing. Don't run real stores on it for long: every section shares one
+address, so all stores and both sign-in areas live under the same site. Later, when you buy a domain, you switch to real addresses (`my.example.com`, `admin.example.com`,
 `shoes-ali.example.com`); see [Switching to a real domain](#switching-to-a-real-domain).
 
 > Vercel's free **Hobby** plan is meant for personal, non-commercial projects. It is fine for a
@@ -58,8 +59,10 @@ Collect these in your note before going to Vercel:
 4. **Project Name**: type the name from step 2 (e.g. `matjari-preview`).
 5. **Framework Preset** should already say **Next.js**. Leave **Root Directory**, **Build Command**
    and **Output Directory** as they are. (Matjari has a `vercel-build` script that Vercel runs
-   automatically: it prepares the database tables, adds the starting data and the admin account, then
-   builds the app.)
+   automatically. For the live (Production) site it prepares the database tables, adds the starting
+   data and the admin account, then builds the app. Preview builds of other branches only build the
+   app and never touch the database.) Matjari also ships a `vercel.json` that runs the app in
+   Frankfurt (`fra1`), next to the Neon database, instead of Vercel's default region in Washington.
 6. Open **Environment Variables** and add each of the following (name on the left, value on the
    right). Click **Add** after each one.
 
@@ -81,10 +84,18 @@ Collect these in your note before going to Vercel:
 8. Click **Continue to Dashboard**. Under **Domains** you see the real address Vercel gave the project.
    If it is **not** exactly what you typed for `ROOT_DOMAIN` (for example because the name was taken
    and Vercel added letters), fix `ROOT_DOMAIN` as described in the next section.
+9. **Keep the database for the live site only.** Variables added during import apply to every
+   environment (Production, Preview and Development), so a test build of another branch would use
+   your real database. Open **Settings** → **Environment Variables** and, for each of `DATABASE_URL`,
+   `DIRECT_URL`, `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`: click **⋯** → **Edit**, untick
+   **Preview** and **Development** so only **Production** stays ticked, and **Save**. If you ever want
+   working preview deployments, give them their own database: create a separate Neon branch and add
+   its strings as Preview-only variables. Never point them at the production database.
 
 ## 4. Changing a variable (for example ROOT_DOMAIN) and redeploying
 
-Vercel only reads the variables when it builds the app, so every change needs a redeploy:
+A change to a variable takes effect on the next deployment, not on the running site, so redeploy
+after every change:
 
 1. Open the project on Vercel → **Settings** → **Environment Variables**.
 2. Find the variable, click the **⋯** menu next to it → **Edit**, paste the new value, **Save**.

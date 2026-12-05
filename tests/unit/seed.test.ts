@@ -1,5 +1,5 @@
-import { describe, expect, it, beforeEach } from "vitest";
-import { seed, seedAdminCredentials } from "@/prisma/seed";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+import { seed, seedAdminCredentials, seedDatabaseUrl } from "@/prisma/seed";
 import { unscopedDb } from "@/server/db/client";
 import { truncateAll } from "../setup/db";
 
@@ -94,6 +94,47 @@ describe("seed", () => {
     await seed(unscopedDb);
     const second = await unscopedDb.user.findFirstOrThrow({ where: { platformRole: "admin" } });
     expect(second.passwordHash).toBe(first.passwordHash);
+  });
+
+  it("does not promote an existing non-admin user with the seed email, and warns", async () => {
+    for (const platformRole of ["none", "support"] as const) {
+      await truncateAll();
+      await unscopedDb.user.create({
+        data: { name: "Owner", email: "admin@matjari.localhost", passwordHash: "x", platformRole },
+      });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        await seed(unscopedDb);
+        expect(warn).toHaveBeenCalledWith(expect.stringMatching(/SEED_ADMIN_EMAIL.*not a platform admin.*not promoted/));
+      } finally {
+        warn.mockRestore();
+      }
+      const user = await unscopedDb.user.findUniqueOrThrow({ where: { email: "admin@matjari.localhost" } });
+      expect(user.platformRole).toBe(platformRole);
+      expect(user.passwordHash).toBe("x");
+      expect(await unscopedDb.user.count({ where: { platformRole: "admin" } })).toBe(0);
+    }
+  });
+
+  it("leaves an existing admin as it is without warning", async () => {
+    await seed(unscopedDb);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await seed(unscopedDb);
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+    expect(await unscopedDb.user.count({ where: { platformRole: "admin" } })).toBe(1);
+  });
+});
+
+describe("seedDatabaseUrl", () => {
+  it("uses the same database as migrations: DIRECT_URL when set, else DATABASE_URL", () => {
+    expect(seedDatabaseUrl({ DATABASE_URL: "postgres://pooled", DIRECT_URL: "postgres://direct" })).toBe("postgres://direct");
+    expect(seedDatabaseUrl({ DATABASE_URL: "postgres://pooled", DIRECT_URL: " " })).toBe("postgres://pooled");
+    expect(seedDatabaseUrl({ DATABASE_URL: "postgres://pooled" })).toBe("postgres://pooled");
+    expect(() => seedDatabaseUrl({})).toThrow(/DATABASE_URL/);
   });
 });
 

@@ -20,7 +20,10 @@ export type UrlConfig = { rootDomain: string; previewPaths: boolean; secure: boo
 
 /** `prefix` + a section-relative `path` ("/" alone maps to the bare prefix). */
 export function joinPath(prefix: string, path: string): string {
-  if (!path.startsWith("/") || path.startsWith("//")) throw new Error(`not a section-relative path: ${path}`);
+  // "//host" and "/\host" would leave the site (browsers treat a backslash like a slash).
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) {
+    throw new Error(`not a section-relative path: ${path}`);
+  }
   if (!prefix) return path;
   if (path === "/") return prefix;
   return path.startsWith("/?") || path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`;

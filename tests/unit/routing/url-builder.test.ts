@@ -70,5 +70,7 @@ describe("joinPath", () => {
   it("refuses paths that are not section-relative", () => {
     expect(() => joinPath("", "orders")).toThrow();
     expect(() => joinPath("", "//evil.example")).toThrow();
+    expect(() => joinPath("", "/\\evil.example")).toThrow();
+    expect(() => joinPath("/_dashboard", "/\\evil.example")).toThrow();
   });
 });

@@ -5,7 +5,15 @@ import { resolveTestDatabaseUrl } from "./tests/setup/test-db-url";
 // E2E never touches the dev database: the web server, global setup and fixtures all use the
 // test database. Workers inherit this process's environment.
 process.env.DATABASE_URL = resolveTestDatabaseUrl();
-process.env.ROOT_DOMAIN ??= "matjari.localhost:3000";
+// The seed and migrations prefer DIRECT_URL; pin it to the test database too.
+process.env.DIRECT_URL = process.env.DATABASE_URL;
+// Subdomain mode is pinned (mirroring tests/e2e/support/preview-env.ts) so a PREVIEW_PATH_ROUTING or
+// ROOT_DOMAIN from the shell or .env never leaks into the web server or fixtures. The preview config
+// loads preview-env.ts first, which marks the run as preview.
+if (process.env.MATJARI_E2E_MODE !== "preview") {
+  process.env.ROOT_DOMAIN = "matjari.localhost:3000";
+  process.env.PREVIEW_PATH_ROUTING = "false";
+}
 process.env.AUDIT_SALT ??= "test-audit-salt-0123456789";
 process.env.SEED_ADMIN_EMAIL ??= "admin@matjari.localhost";
 process.env.SEED_ADMIN_PASSWORD ??= "change-me-please";

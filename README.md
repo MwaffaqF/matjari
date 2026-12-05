@@ -19,8 +19,8 @@ npm run dev
 Open http://my.matjari.localhost:3000 (`*.localhost` resolves to 127.0.0.1 in modern browsers). The admin
 site is http://admin.matjari.localhost:3000; sign in with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. The
 seeded admin must choose a new password at first login. Re-running the seed never changes an existing
-admin's password (it only re-asserts the admin role), so changing `SEED_ADMIN_PASSWORD` later has no effect
-on an admin that already exists.
+admin's password, so changing `SEED_ADMIN_PASSWORD` later has no effect on an admin that already exists. If the
+`SEED_ADMIN_EMAIL` already belongs to a user who is not a platform admin, the seed warns and does not promote them.
 
 ## Tests
 
@@ -43,7 +43,8 @@ whose name does not end in `_test`.
 - `npm test`, `npm run test:e2e` - see Tests
 - `npm run db:migrate`, `db:reset`, `db:seed` - Prisma (development)
 - `npm run db:deploy` - `prisma migrate deploy` (production)
-- `npm run vercel-build` - what Vercel runs: `prisma generate`, `prisma migrate deploy`, `prisma db seed`, `next build`
+- `npm run vercel-build` - what Vercel runs (`scripts/vercel-build.mjs`): `prisma generate`, then
+  `prisma migrate deploy` and `prisma db seed` only when `VERCEL_ENV=production`, then `next build`
 
 ## Deploying
 
@@ -58,7 +59,9 @@ Step-by-step guide for Vercel + Neon (no local commands needed): [docs/deploy-ve
   `server/routing/urls.ts`, so they follow the mode. Admin and dashboard use separate session cookies
   (`matjari_session_admin`, `matjari_session_dash`), so both can be signed in at once.
 - `DATABASE_URL` / `DIRECT_URL`: the app always connects with `DATABASE_URL` (on Neon the pooled `-pooler`
-  string). Prisma CLI commands (migrations) use `DIRECT_URL` when it is set (Neon's direct string).
+  string). Prisma CLI commands (migrations) and the seed use `DIRECT_URL` when it is set (Neon's direct string).
+  On Vercel, scope the database and `SEED_ADMIN_*` variables to Production only. `vercel.json` pins functions
+  to `fra1` (Frankfurt, next to the Neon database).
 - `TRUSTED_PROXY_HOPS` is required in production: the number of reverse proxies in front of the app that
   append to `X-Forwarded-For` (0 if clients connect directly; 1 on Vercel, which overwrites the header with the
   client IP). Set it per deployment; a wrong value makes the
