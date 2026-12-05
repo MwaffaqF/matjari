@@ -232,6 +232,7 @@ model Store {
   orders               Order[]
   orderItems           OrderItem[]
   orderStatusChanges   OrderStatusChange[]
+  productCategories    ProductCategory[]
   auditLogs            AuditLog[]
 
   @@index([status])
@@ -320,12 +321,13 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  store        Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  parent       Category?     @relation("CategoryTree", fields: [parentId], references: [id])
-  children     Category[]    @relation("CategoryTree")
-  products     Product[]
+  store        Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  parent       Category?         @relation("CategoryTree", fields: [parentId], references: [id])
+  children     Category[]        @relation("CategoryTree")
+  products     ProductCategory[]
   offerTargets OfferTarget[]
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([parentId])
 }
@@ -350,17 +352,33 @@ model Product {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  store        Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  productType  ProductType      @relation(fields: [productTypeId], references: [id])
-  categories   Category[]
+  store        Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  productType  ProductType       @relation(fields: [productTypeId], references: [id])
+  categories   ProductCategory[]
   images       ProductImage[]
   variants     ProductVariant[]
   offerTargets OfferTarget[]
   orderItems   OrderItem[]
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([storeId, status])
   @@index([productTypeId])
+}
+
+model ProductCategory {
+  storeId    String
+  productId  String
+  categoryId String
+  createdAt  DateTime @default(now())
+
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
+  category Category @relation(fields: [storeId, categoryId], references: [storeId, id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([storeId])
+  @@index([categoryId])
 }
 
 model ProductImage {
@@ -375,7 +393,7 @@ model ProductImage {
   updatedAt DateTime @updatedAt
 
   store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
 
   @@index([storeId])
   @@index([productId])
@@ -394,35 +412,38 @@ model ProductVariant {
   updatedAt       DateTime @updatedAt
 
   store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product    Product     @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
   orderItems OrderItem[]
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([productId])
 }
 
 model Offer {
-  id         String          @id @default(cuid())
-  storeId    String
-  nameAr     String
-  nameEn     String?
-  type       OfferType
-  value      Int // percent (1-100) or amount in minor units
-  target     OfferTargetType
-  startsAt   DateTime
-  endsAt     DateTime?
-  occasionAr String?
-  occasionEn String?
-  bannerUrl  String?
-  showBanner Boolean         @default(false)
-  active     Boolean         @default(true)
-  createdAt  DateTime        @default(now())
-  updatedAt  DateTime        @updatedAt
+  id             String          @id @default(cuid())
+  storeId        String
+  nameAr         String
+  nameEn         String?
+  type           OfferType
+  percentOff     Int? // set when type = percentage (1-100)
+  amountOffMinor Int? // set when type = fixed_amount (minor units)
+  target         OfferTargetType
+  startsAt       DateTime
+  endsAt         DateTime?
+  occasionAr     String?
+  occasionEn     String?
+  bannerUrl      String?
+  showBanner     Boolean         @default(false)
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   store      Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
   targets    OfferTarget[]
   orderItems OrderItem[]
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([storeId, active])
 }
@@ -437,9 +458,9 @@ model OfferTarget {
   updatedAt  DateTime @updatedAt
 
   store    Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  offer    Offer     @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  offer    Offer     @relation(fields: [storeId, offerId], references: [storeId, id], onDelete: Cascade)
   product  Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  category Category? @relation(fields: [categoryId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@index([storeId])
   @@index([offerId])
@@ -461,6 +482,7 @@ model DeliveryMethod {
   storeCities StoreCity[]
   orders      Order[]
 
+  @@unique([storeId, id])
   @@index([storeId])
 }
 
@@ -474,7 +496,7 @@ model StoreCity {
   updatedAt        DateTime @updatedAt
 
   store          Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  deliveryMethod DeliveryMethod @relation(fields: [deliveryMethodId], references: [id], onDelete: Cascade)
+  deliveryMethod DeliveryMethod @relation(fields: [storeId, deliveryMethodId], references: [storeId, id], onDelete: Cascade)
   city           City           @relation(fields: [cityId], references: [id])
 
   @@unique([deliveryMethodId, cityId])
@@ -505,12 +527,13 @@ model Order {
   updatedAt        DateTime    @updatedAt
 
   store          Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  deliveryMethod DeliveryMethod      @relation(fields: [deliveryMethodId], references: [id])
+  deliveryMethod DeliveryMethod      @relation(fields: [storeId, deliveryMethodId], references: [storeId, id])
   city           City?               @relation(fields: [cityId], references: [id])
   currency       Currency            @relation(fields: [currencyId], references: [id])
   items          OrderItem[]
   statusChanges  OrderStatusChange[]
 
+  @@unique([storeId, id])
   @@unique([storeId, orderNumber])
   @@index([storeId])
   @@index([storeId, status])
@@ -537,7 +560,7 @@ model OrderItem {
   updatedAt           DateTime @updatedAt
 
   store   Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order   Order           @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
   offer   Offer?          @relation(fields: [offerId], references: [id], onDelete: SetNull)
@@ -558,7 +581,7 @@ model OrderStatusChange {
   updatedAt  DateTime     @updatedAt
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
   by    User? @relation(fields: [byUserId], references: [id], onDelete: SetNull)
 
   @@index([storeId])

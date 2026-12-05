@@ -48,3 +48,16 @@ export async function makeStores(n: number): Promise<Store[]> {
   }
   return stores;
 }
+
+/** Create a product (with optional images) in a store, using the seeded "general" product type. */
+export async function makeProduct(storeId: string, opts: { images?: number } = {}) {
+  await ensureReferenceData();
+  const type = await unscopedDb.productType.findFirstOrThrow({ where: { key: "general" } });
+  const product = await unscopedDb.product.create({
+    data: { storeId, productTypeId: type.id, nameAr: `منتج ${randomUUID().slice(0, 6)}`, priceMinor: 1000 },
+  });
+  for (let i = 0; i < (opts.images ?? 0); i++) {
+    await unscopedDb.productImage.create({ data: { storeId, productId: product.id, url: `https://img.test/${i}.webp`, sortOrder: i } });
+  }
+  return product;
+}

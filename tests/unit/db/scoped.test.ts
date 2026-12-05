@@ -66,9 +66,9 @@ describe("scopedDb: reads", () => {
     await scopedDb(b.id).storeFeature.create({ data: { featureKey: "custom_domain" } });
     const own = await scopedDb(a.id).storeFeature.findUnique({
       where: { storeId_featureKey: { storeId: a.id, featureKey: "offers" } },
-      select: { featureKey: true, store: { select: { id: true } } },
+      select: { featureKey: true, storeId: true },
     });
-    expect(own).toEqual({ featureKey: "offers", store: { id: a.id } });
+    expect(own).toEqual({ featureKey: "offers", storeId: a.id });
     await expect(
       scopedDb(a.id).storeFeature.findUnique({
         where: { storeId_featureKey: { storeId: b.id, featureKey: "custom_domain" } },
@@ -366,7 +366,7 @@ const ISOLATION_CASES: IsolationCase[] = [
     model: "offer",
     create: async (storeId) => {
       const row = await scopedDb(storeId).offer.create({
-        data: { nameAr: "عرض", type: "percentage", value: 10, target: "all_products", startsAt: new Date() },
+        data: { nameAr: "عرض", type: "percentage", percentOff: 10, target: "all_products", startsAt: new Date() },
       });
       return row.id;
     },
