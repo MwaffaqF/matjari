@@ -22,4 +22,15 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: "-1" })).toThrow(/TRUSTED_PROXY_HOPS/);
     expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: "1.5" })).toThrow(/TRUSTED_PROXY_HOPS/);
   });
+  it("TRUSTED_PROXY_HOPS is required in production", () => {
+    const prod = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", AUDIT_SALT: "0123456789abcdef", NODE_ENV: "production" };
+    expect(() => parseEnv(prod)).toThrow(/TRUSTED_PROXY_HOPS/);
+    expect(() => parseEnv({ ...prod, TRUSTED_PROXY_HOPS: "" })).toThrow(/TRUSTED_PROXY_HOPS/);
+    expect(parseEnv({ ...prod, TRUSTED_PROXY_HOPS: "0" }).TRUSTED_PROXY_HOPS).toBe(0);
+    expect(parseEnv({ ...prod, TRUSTED_PROXY_HOPS: "1" }).TRUSTED_PROXY_HOPS).toBe(1);
+  });
+  it("TRUSTED_PROXY_HOPS defaults to 0 in development", () => {
+    const dev = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", AUDIT_SALT: "0123456789abcdef" };
+    expect(parseEnv(dev).TRUSTED_PROXY_HOPS).toBe(0);
+  });
 });

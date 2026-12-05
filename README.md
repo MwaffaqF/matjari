@@ -10,17 +10,50 @@ Requires Node 22 and Docker (or any PostgreSQL 16 with databases `matjari` and `
 docker compose up -d        # PostgreSQL 16 on :5432, creates matjari and matjari_test
 cp .env.example .env        # adjust values if needed
 npm install
-npm run db:migrate          # apply migrations (available once Prisma is added)
-npm run db:seed             # seed the platform admin
+npm run db:migrate          # apply the Prisma migrations to the dev database
+npm run db:seed             # reference data (currencies, Syria and its governorates, default plan,
+                            # add-ons, product types) and the platform admin
 npm run dev
 ```
 
-Open http://my.matjari.localhost:3000 (`*.localhost` resolves to 127.0.0.1 in modern browsers).
+Open http://my.matjari.localhost:3000 (`*.localhost` resolves to 127.0.0.1 in modern browsers). The admin
+site is http://admin.matjari.localhost:3000; sign in with `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`. The
+seeded admin must choose a new password at first login. Re-running the seed never changes an existing
+admin's password (it only re-asserts the admin role), so changing `SEED_ADMIN_PASSWORD` later has no effect
+on an admin that already exists.
+
+## Tests
+
+Unit and end-to-end tests only ever use the test database: its URL comes from `TEST_DATABASE_URL`
+(default `postgresql://postgres:postgres@localhost:5432/matjari_test`) and the suites refuse any database
+whose name does not end in `_test`.
+
+- `npm test` - Vitest unit tests (`tests/unit`). Global setup resets the test database and applies the migrations.
+- `npm run test:e2e` - Playwright (`tests/e2e`, phone viewport 390x844). Global setup recreates and seeds the
+  test database, then Playwright starts `npm run dev` against it on port 3000 (stop any dev server first).
+  Run it separately from `npm test`, not at the same time.
 
 ## Scripts
 
 - `npm run dev` / `build` / `start` - Next.js
 - `npm run lint`, `npm run typecheck`
-- `npm test` - Vitest unit tests (`tests/unit`)
-- `npm run test:e2e` - Playwright (`tests/e2e`, phone viewport 390x844)
-- `npm run db:migrate`, `db:reset`, `db:seed` - Prisma
+- `npm test`, `npm run test:e2e` - see Tests
+- `npm run db:migrate`, `db:reset`, `db:seed` - Prisma (development)
+- `npm run db:deploy` - `prisma migrate deploy` (production)
+
+## Deploying
+
+- `ROOT_DOMAIN`: the base domain (e.g. `matjari.app`). The app routes by host: `admin.ROOT_DOMAIN`,
+  `my.ROOT_DOMAIN` and `{slug}.ROOT_DOMAIN`, so point wildcard DNS for `*.ROOT_DOMAIN` (and the root) at the
+  app and serve a TLS certificate that covers `*.ROOT_DOMAIN`.
+- `TRUSTED_PROXY_HOPS` is required in production: the number of reverse proxies in front of the app that
+  append to `X-Forwarded-For` (0 if clients connect directly). Set it per deployment; a wrong value makes the
+  client IP used for rate limits and audit logs spoofable or wrong.
+- `AUDIT_SALT`: a long random string. Audit logs and rate limits store `sha256(ip + AUDIT_SALT)`; changing the
+  salt breaks continuity with IP hashes recorded before.
+- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`: the first platform admin. The password must be at least 8
+  characters and the seed refuses the `.env.example` placeholder in production; the admin is forced to change
+  it at first login.
+- Apply migrations with `npm run db:deploy`, then `npm run db:seed`, then `npm run build && npm start`.
+- The signup rate limiter is in memory, so it only works with a single app instance. Move it to Redis or the
+  database before running more than one instance.

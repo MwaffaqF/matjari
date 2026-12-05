@@ -1,16 +1,31 @@
 import "server-only";
 import { z } from "zod";
 
-const envSchema = z.object({
-  DATABASE_URL: z.string().min(1),
-  ROOT_DOMAIN: z.string().min(1),
-  AUDIT_SALT: z.string().min(16),
-  // Reverse proxies in front of the app that append to x-forwarded-for (0 = none, e.g. local dev).
-  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-});
+const envSchema = z
+  .object({
+    DATABASE_URL: z.string().min(1),
+    ROOT_DOMAIN: z.string().min(1),
+    AUDIT_SALT: z.string().min(16),
+    // Reverse proxies in front of the app that append to x-forwarded-for (0 = none, e.g. local dev).
+    // Required in production: a wrong default would make the client IP spoofable.
+    TRUSTED_PROXY_HOPS: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.coerce.number().int().min(0).optional(),
+    ),
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  })
+  .superRefine((value, ctx) => {
+    if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TRUSTED_PROXY_HOPS"],
+        message: "required in production (number of trusted reverse proxies, 0 if none)",
+      });
+    }
+  })
+  .transform((value) => ({ ...value, TRUSTED_PROXY_HOPS: value.TRUSTED_PROXY_HOPS ?? 0 }));
 
-export type Env = z.infer<typeof envSchema>;
+export type Env = z.output<typeof envSchema>;
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
