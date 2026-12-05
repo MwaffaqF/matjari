@@ -121,7 +121,13 @@
     "rejectReason": "سبب الرفض",
     "rejectConfirm": "تأكيد الرفض",
     "cancel": "إلغاء",
-    "readOnly": "عرض فقط: القبول والرفض متاحان للمشرفين."
+    "readOnly": "عرض فقط: القبول والرفض متاحان للمشرفين.",
+    "storageCheck": "تخزين الصور",
+    "storageCheckHint": "يرفع صورة صغيرة ثم يحذفها للتأكد من أن التخزين يعمل.",
+    "storageCheckRun": "اختبار تخزين الصور",
+    "storageOk": "التخزين يعمل ({driver})",
+    "storageNotConfigured": "التخزين غير مُعدّ: تأكد من ربط Blob بالمشروع على Vercel (BLOB_READ_WRITE_TOKEN) ثم أعد النشر.",
+    "storageFailed": "فشل الاختبار: راجع سجلات Vercel لمعرفة السبب."
   },
   "storefront": {
     "comingSoonTitle": "قريباً",
@@ -166,7 +172,12 @@
     "link_invalid": "الرابط غير صالح",
     "fee_invalid": "رسوم التوصيل غير صالحة",
     "city_invalid": "المدينة غير متاحة",
-    "not_found": "العنصر غير موجود"
+    "not_found": "العنصر غير موجود",
+    "image_too_large": "الصورة كبيرة جداً، اختر صورة أصغر",
+    "image_not_image": "هذا الملف ليس صورة مدعومة (JPG أو PNG أو WebP)",
+    "image_too_small": "الصورة صغيرة جداً",
+    "storage_not_configured": "تخزين الصور غير مُعدّ بعد",
+    "storage_failed": "تعذّر حفظ الصورة، حاول مرة أخرى"
   },
   "settings": {
     "title": "إعدادات المتجر",
@@ -237,6 +248,14 @@
     "feePlaceholder": "الرسوم",
     "noCities": "اختر مدينة واحدة على الأقل",
     "pickupHint": "يستلم الزبون طلبه من المتجر بدون رسوم.",
-    "cityServed": "توصيل إلى {city}"
+    "cityServed": "توصيل إلى {city}",
+    "logo": "شعار المتجر",
+    "logoHint": "صورة مربعة، تُقصّ تلقائياً",
+    "cover": "صورة الغلاف",
+    "coverHint": "صورة عريضة تظهر أعلى المتجر",
+    "choosePhoto": "اختيار صورة",
+    "changePhoto": "تغيير الصورة",
+    "removePhoto": "إزالة",
+    "uploading": "جارٍ الرفع…"
   }
 }

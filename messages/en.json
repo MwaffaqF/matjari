@@ -121,7 +121,13 @@
     "rejectReason": "Rejection reason",
     "rejectConfirm": "Confirm rejection",
     "cancel": "Cancel",
-    "readOnly": "Read only: approving and rejecting is for admins."
+    "readOnly": "Read only: approving and rejecting is for admins.",
+    "storageCheck": "Image storage",
+    "storageCheckHint": "Uploads a tiny image and deletes it to confirm storage works.",
+    "storageCheckRun": "Test image storage",
+    "storageOk": "Storage works ({driver})",
+    "storageNotConfigured": "Storage isn't set up: connect the Blob store to the project on Vercel (BLOB_READ_WRITE_TOKEN), then redeploy.",
+    "storageFailed": "The test failed: check the Vercel logs for the reason."
   },
   "storefront": {
     "comingSoonTitle": "Coming soon",
@@ -166,7 +172,12 @@
     "link_invalid": "This link is not valid",
     "fee_invalid": "This delivery fee is not valid",
     "city_invalid": "This city is not available",
-    "not_found": "Not found"
+    "not_found": "Not found",
+    "image_too_large": "The image is too large; choose a smaller one",
+    "image_not_image": "This file isn't a supported image (JPG, PNG or WebP)",
+    "image_too_small": "The image is too small",
+    "storage_not_configured": "Image storage is not set up yet",
+    "storage_failed": "The image could not be saved; please try again"
   },
   "settings": {
     "title": "Store settings",
@@ -237,6 +248,14 @@
     "feePlaceholder": "Fee",
     "noCities": "Choose at least one city",
     "pickupHint": "Customers collect their order from the store at no charge.",
-    "cityServed": "Deliver to {city}"
+    "cityServed": "Deliver to {city}",
+    "logo": "Store logo",
+    "logoHint": "A square image, cropped automatically",
+    "cover": "Cover photo",
+    "coverHint": "A wide photo shown at the top of the store",
+    "choosePhoto": "Choose photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove",
+    "uploading": "Uploading…"
   }
 }

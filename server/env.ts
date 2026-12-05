@@ -18,8 +18,16 @@ const envSchema = z
       z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
     ),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    // Image storage: "vercel-blob" (production), "local" (files under .uploads, development only),
+    // "memory" (tests). Unset: vercel-blob in production, local in development, memory in tests.
+    STORAGE_DRIVER: z.preprocess((value) => (value === "" ? undefined : value), z.enum(["vercel-blob", "local", "memory"]).optional()),
+    // Added automatically by Vercel when a Blob store is connected to the project.
+    BLOB_READ_WRITE_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
   })
   .superRefine((value, ctx) => {
+    if (value.NODE_ENV === "production" && value.STORAGE_DRIVER === "local") {
+      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "local storage is for development only" });
+    }
     if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {
       ctx.addIssue({
         code: "custom",
@@ -28,7 +36,12 @@ const envSchema = z
       });
     }
   })
-  .transform((value) => ({ ...value, TRUSTED_PROXY_HOPS: value.TRUSTED_PROXY_HOPS ?? 0 }));
+  .transform((value) => ({
+    ...value,
+    TRUSTED_PROXY_HOPS: value.TRUSTED_PROXY_HOPS ?? 0,
+    STORAGE_DRIVER:
+      value.STORAGE_DRIVER ?? (value.NODE_ENV === "production" ? "vercel-blob" : value.NODE_ENV === "test" ? "memory" : "local"),
+  }));
 
 export type Env = z.output<typeof envSchema>;
 

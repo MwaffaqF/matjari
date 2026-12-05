@@ -21,6 +21,8 @@ export default async function IdentitySettingsPage() {
           descriptionEn: s.descriptionEn ?? "",
           primaryColor: s.primaryColor,
           defaultLocale: s.defaultLocale === "en" ? "en" : "ar",
+          logoUrl: s.logoUrl,
+          coverUrl: s.coverUrl,
         }}
       />
     </section>

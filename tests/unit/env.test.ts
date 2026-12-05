@@ -42,3 +42,15 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, PREVIEW_PATH_ROUTING: "yes" })).toThrow(/PREVIEW_PATH_ROUTING/);
   });
 });
+
+describe("STORAGE_DRIVER", () => {
+  const base = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "r.test", AUDIT_SALT: "0123456789abcdef" };
+  it("defaults per environment", () => {
+    expect(parseEnv({ ...base, NODE_ENV: "test" }).STORAGE_DRIVER).toBe("memory");
+    expect(parseEnv({ ...base, NODE_ENV: "development" }).STORAGE_DRIVER).toBe("local");
+    expect(parseEnv({ ...base, NODE_ENV: "production", TRUSTED_PROXY_HOPS: "1" }).STORAGE_DRIVER).toBe("vercel-blob");
+  });
+  it("refuses local storage in production", () => {
+    expect(() => parseEnv({ ...base, NODE_ENV: "production", TRUSTED_PROXY_HOPS: "1", STORAGE_DRIVER: "local" })).toThrow(/STORAGE_DRIVER/);
+  });
+});

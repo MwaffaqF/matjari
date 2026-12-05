@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { createOwnerWithActiveStore, loginOwner, MY, storefront } from "./support/fixtures";
 
 test("owner brands the store, adds contact and delivery; the storefront shows it", async ({ page }) => {
@@ -10,6 +11,9 @@ test("owner brands the store, adds contact and delivery; the storefront shows it
   await page.getByRole("link", { name: /إعدادات المتجر/ }).click();
   await page.getByRole("link", { name: /هوية المتجر/ }).click();
   await page.getByLabel("وصف المتجر بالعربية").fill("أحذية بجودة عالية بأسعار مناسبة");
+  const logo = await sharp({ create: { width: 800, height: 800, channels: 3, background: "#E9B44C" } }).png().toBuffer();
+  await page.locator('input[type="file"]').first().setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: logo });
+  await expect(page.getByRole("button", { name: "تغيير الصورة" }).first()).toBeVisible();
   await page.getByRole("button", { name: "كحلي" }).click();
   await page.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("تم الحفظ")).toBeVisible();
@@ -41,6 +45,11 @@ test("owner brands the store, adds contact and delivery; the storefront shows it
   // Storefront: description and navy brand band; info page with WhatsApp and Instagram
   await page.goto(storefront(owner.slug));
   await expect(page.getByText("أحذية بجودة عالية بأسعار مناسبة")).toBeVisible();
+  const logoSrc = await page.locator("header img").first().getAttribute("src");
+  expect(logoSrc).toMatch(/stores\/.+\/logo\/[a-f0-9]+\.webp$/);
+  await expect
+    .poll(() => page.locator("header img").first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBe(512);
   const bg = await page.locator("header").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe("rgb(30, 58, 95)");
   await page.getByRole("link", { name: "عن المتجر" }).click();
