@@ -16,6 +16,7 @@ export default getRequestConfig(async () => {
   return {
     locale,
     messages: (await import(`../messages/${locale}.json`)).default,
+    timeZone: "Asia/Damascus",
     formats: { number: { latn: { numberingSystem: "latn" } } },
   };
 });

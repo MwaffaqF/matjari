@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInternalPath, resolveSection } from "@/server/routing/resolve-section";
+import { isInternalPath, requestHost, resolveSection } from "@/server/routing/resolve-section";
 
 const R = "matjari.localhost:3000";
 const DEV = { devFallbacks: true };
@@ -48,5 +48,14 @@ describe("isInternalPath", () => {
   });
   it("routes lookalike paths", () => {
     for (const p of ["/", "/api-docs", "/apparel", "/products", "/_admin"]) expect(isInternalPath(p)).toBe(false);
+  });
+});
+
+describe("requestHost", () => {
+  it("prefers x-forwarded-host (set by Next.js; survives internal action-redirect fetches)", () => {
+    expect(requestHost("my.matjari.localhost:3000", "localhost:3000")).toBe("my.matjari.localhost:3000");
+    expect(requestHost(null, "admin.matjari.localhost:3000")).toBe("admin.matjari.localhost:3000");
+    expect(requestHost(" a.example, b.example", "x")).toBe("a.example");
+    expect(requestHost(null, null)).toBe("");
   });
 });

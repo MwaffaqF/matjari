@@ -9,3 +9,6 @@ export function normalizePhone(input: string, countryIso: string): string | null
   const parsed = parsePhoneNumberFromString(s, countryIso.toUpperCase() as CountryCode);
   return parsed?.isValid() ? parsed.number : null;
 }
+
+/** Country used to read local phone numbers on login (the only launch country). */
+export const DEFAULT_COUNTRY_ISO = "SY";

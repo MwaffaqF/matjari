@@ -58,3 +58,12 @@ export function resolveSection(
   // Unknown hosts (custom domains come in a later plan) fall through to marketing.
   return { section: "marketing", rewrite: join("/m", pathname) };
 }
+
+/**
+ * The host a request was addressed to. Next.js sets `x-forwarded-host` on every request, and it
+ * is the only place the original host survives when a Server Action redirect is rendered through
+ * Next's internal fetch to its own origin (whose `host` is then e.g. localhost:3000).
+ */
+export function requestHost(forwardedHost: string | null, host: string | null): string {
+  return (forwardedHost ?? host ?? "").split(",")[0].trim();
+}

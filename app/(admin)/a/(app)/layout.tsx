@@ -1,0 +1,34 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+import { LogoutButton } from "@/components/logout-button";
+import { PageHeader } from "@/components/page-header";
+import { requirePlatformRole } from "@/server/auth/guards";
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await requirePlatformRole("support");
+  const t = await getTranslations("admin");
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <PageHeader>{t("title")}</PageHeader>
+      <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
+        <nav aria-label={t("navLabel")}>
+          <ul className="flex gap-1">
+            <li>
+              <Link href="/" className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-accent">
+                {t("overview")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/requests" className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-accent">
+                {t("requests")}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+        <LogoutButton />
+      </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+    </div>
+  );
+}

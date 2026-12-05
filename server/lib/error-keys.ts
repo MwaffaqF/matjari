@@ -1,0 +1,40 @@
+import "server-only";
+import { ZodError } from "zod";
+import type { ErrorKey } from "@/lib/form-state";
+import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
+import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
+
+export type { ErrorKey };
+
+export const AUTH_ERROR_KEYS: Record<AuthErrorCode, ErrorKey> = {
+  identifier_taken: "identifier_taken",
+  invalid_identifier: "invalid_identifier",
+  weak_password: "weak_password",
+  same_password: "same_password",
+  invalid_credentials: "invalid_credentials",
+  rate_limited: "rate_limited",
+  forbidden: "forbidden",
+};
+
+export const STORE_REQUEST_ERROR_KEYS: Record<StoreRequestErrorCode, ErrorKey> = {
+  slug_taken: "slug_taken",
+  slug_invalid: "slug_invalid",
+  currency_not_allowed: "currency_not_allowed",
+  country_invalid: "country_invalid",
+  business_type_invalid: "business_type_invalid",
+  already_has_pending: "already_has_pending",
+  invalid_transition: "invalid_transition",
+  not_owner: "not_owner",
+};
+
+/**
+ * Translatable message key for an expected failure. Unexpected errors are logged and reported as
+ * "unknown", so raw codes and stack traces never reach the user.
+ */
+export function errorKeyFor(error: unknown): ErrorKey {
+  if (error instanceof AuthError) return AUTH_ERROR_KEYS[error.code];
+  if (error instanceof StoreRequestError) return STORE_REQUEST_ERROR_KEYS[error.code];
+  if (error instanceof ZodError) return "invalid_input";
+  console.error(error);
+  return "unknown";
+}

@@ -1,0 +1,25 @@
+import type { ReactNode } from "react";
+import { getLocale } from "next-intl/server";
+import { BottomNav } from "@/components/dashboard/bottom-nav";
+import { SideNav } from "@/components/dashboard/side-nav";
+import { PageHeader } from "@/components/page-header";
+import { requireStoreAccess } from "@/server/auth/guards";
+import { localized } from "@/server/lib/localized";
+
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  const { store } = await requireStoreAccess();
+  const locale = await getLocale();
+  const storeName = localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar");
+  return (
+    <div className="flex min-h-dvh">
+      <SideNav storeName={storeName} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PageHeader>
+          <span className="lg:invisible">{storeName}</span>
+        </PageHeader>
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-24 lg:pb-6">{children}</main>
+      </div>
+      <BottomNav />
+    </div>
+  );
+}

@@ -27,9 +27,11 @@ test("styles are applied (Tailwind renders)", async ({ page }) => {
 
 test("host routing renders each section", async ({ page }) => {
   await page.goto("http://admin.matjari.localhost:3000/");
-  await expect(page.getByTestId("section-name")).toHaveText("لوحة الإدارة");
+  await expect(page).toHaveURL("http://admin.matjari.localhost:3000/login");
+  await expect(page.getByTestId("section-name")).toHaveText("دخول لوحة الإدارة");
   await page.goto("http://my.matjari.localhost:3000/");
-  await expect(page.getByTestId("section-name")).toHaveText("لوحة التاجر");
-  await page.goto("http://shoes-ali.matjari.localhost:3000/");
-  await expect(page.getByTestId("section-name")).toContainText("shoes-ali");
+  await expect(page).toHaveURL("http://my.matjari.localhost:3000/login");
+  await expect(page.getByRole("heading", { name: "دخول التاجر" })).toBeVisible();
+  await page.goto("http://no-such-store.matjari.localhost:3000/");
+  await expect(page.getByRole("heading", { name: "المتجر غير موجود" })).toBeVisible();
 });

@@ -1,0 +1,23 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { listPendingRequests } from "@/server/stores/requests";
+
+export default async function AdminOverview() {
+  const [t, pending] = await Promise.all([getTranslations("admin"), listPendingRequests()]);
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold">{t("overview")}</h1>
+      <Card className="max-w-sm">
+        <span className="text-sm text-muted-foreground">{t("pendingCount")}</span>
+        <span data-testid="pending-count" className="text-4xl font-bold tabular-nums">
+          {pending.length}
+        </span>
+        <Link href="/requests" className={buttonVariants({ variant: "outline" })}>
+          {t("viewRequests")}
+        </Link>
+      </Card>
+    </section>
+  );
+}
