@@ -3,7 +3,7 @@ import { isInternalPath, requestHost, resolveSection } from "@/server/routing/re
 import { env } from "@/server/env";
 
 export function proxy(request: NextRequest) {
-  const host = requestHost(request.headers.get("x-forwarded-host"), request.headers.get("host"));
+  const host = requestHost(request.headers.get("host"), request.headers.get("x-forwarded-host"), env.ROOT_DOMAIN);
   const { pathname, search } = request.nextUrl;
   if (isInternalPath(pathname)) return new NextResponse(null, { status: 404 });
   const { rewrite } = resolveSection(host, pathname, env.ROOT_DOMAIN, {

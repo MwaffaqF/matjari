@@ -9,12 +9,23 @@ import { hashPassword } from "./password";
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const SIGNUP_RATE_LIMIT = { limit: 5, windowSec: 60 * 60 } as const;
+/**
+ * Requests whose client IP cannot be determined share one bucket. It is much larger than the
+ * per-IP limit so that a missing header (misconfigured proxy) cannot lock every signup out after
+ * five accounts, while still capping abuse through that path.
+ */
+export const SIGNUP_UNKNOWN_IP_RATE_LIMIT = { limit: 50, windowSec: 60 * 60 } as const;
 
-/** Throws AuthError("rate_limited") after 5 signups per hour from the same IP hash. */
-export function assertSignupRateLimit(ipHash: string): void {
-  if (!checkRateLimit(`signup:${ipHash}`, SIGNUP_RATE_LIMIT.limit, SIGNUP_RATE_LIMIT.windowSec)) {
-    throw new AuthError("rate_limited");
-  }
+/**
+ * Throws AuthError("rate_limited") after 5 signups per hour from the same IP hash, or after 50 per
+ * hour in total from requests with no known IP (`ipHash` null).
+ */
+export function assertSignupRateLimit(ipHash: string | null): void {
+  const ok =
+    ipHash === null
+      ? checkRateLimit("signup:unknown", SIGNUP_UNKNOWN_IP_RATE_LIMIT.limit, SIGNUP_UNKNOWN_IP_RATE_LIMIT.windowSec)
+      : checkRateLimit(`signup:${ipHash}`, SIGNUP_RATE_LIMIT.limit, SIGNUP_RATE_LIMIT.windowSec);
+  if (!ok) throw new AuthError("rate_limited");
 }
 
 export function isStrongEnough(password: string): boolean {

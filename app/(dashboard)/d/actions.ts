@@ -10,7 +10,7 @@ import { createSession } from "@/server/auth/session";
 import { setSessionCookie } from "@/server/auth/session-cookie";
 import { assertSignupRateLimit, registerOwner } from "@/server/auth/signup";
 import { env } from "@/server/env";
-import { hashClientIp } from "@/server/lib/client-ip";
+import { clientIpFromForwardedFor, hashClientIp } from "@/server/lib/client-ip";
 import { errorKeyFor } from "@/server/lib/error-keys";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { listCountriesWithCurrencies } from "@/server/reference/reference";
@@ -42,7 +42,8 @@ export async function signupAction(formData: FormData): Promise<FormState> {
   if (!countries.some((c) => c.isoCode === parsed.data.countryIso)) return { error: "country_invalid" };
 
   try {
-    assertSignupRateLimit(hashClientIp((await headers()).get("x-forwarded-for"), env.AUDIT_SALT));
+    const ip = clientIpFromForwardedFor((await headers()).get("x-forwarded-for"), env.TRUSTED_PROXY_HOPS);
+    assertSignupRateLimit(ip === null ? null : hashClientIp(ip, env.AUDIT_SALT));
     const user = await registerOwner(parsed.data);
     const { token, expiresAt } = await createSession(user.id);
     await setSessionCookie(token, expiresAt);

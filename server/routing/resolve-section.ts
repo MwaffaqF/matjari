@@ -59,11 +59,26 @@ export function resolveSection(
   return { section: "marketing", rewrite: join("/m", pathname) };
 }
 
+/** True for the root domain itself or a single-label subdomain of it (admin., my., {slug}.). */
+function isPlatformHost(host: string, root: string): boolean {
+  if (host === root) return true;
+  if (!host.endsWith(`.${root}`)) return false;
+  const sub = host.slice(0, -root.length - 1);
+  return sub.length > 0 && !sub.includes(".");
+}
+
 /**
- * The host a request was addressed to. Next.js sets `x-forwarded-host` on every request, and it
- * is the only place the original host survives when a Server Action redirect is rendered through
- * Next's internal fetch to its own origin (whose `host` is then e.g. localhost:3000).
+ * The host to route by. `Host` wins whenever it is under ROOT_DOMAIN: a client-sent
+ * `x-forwarded-host` is then ignored, so a storefront origin can never be served another
+ * section. Only when `Host` is not under ROOT_DOMAIN (Next's internal loopback fetch that renders
+ * a Server Action redirect, where `Host` is e.g. localhost:3000) is `x-forwarded-host` used: its
+ * last comma entry, and only if it is the root domain or a single-label subdomain of it.
  */
-export function requestHost(forwardedHost: string | null, host: string | null): string {
-  return (forwardedHost ?? host ?? "").split(",")[0].trim();
+export function requestHost(host: string | null, forwardedHost: string | null, rootDomain: string): string {
+  const root = rootDomain.toLowerCase();
+  const direct = (host ?? "").trim().toLowerCase();
+  if (direct === root || direct.endsWith(`.${root}`)) return direct;
+  const entries = (forwardedHost ?? "").split(",");
+  const forwarded = entries[entries.length - 1].trim().toLowerCase();
+  return forwarded && isPlatformHost(forwarded, root) ? forwarded : direct;
 }

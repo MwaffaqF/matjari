@@ -15,4 +15,11 @@ describe("parseEnv", () => {
     expect(() => parseEnv(base)).toThrow(/AUDIT_SALT/);
     expect(() => parseEnv({ ...base, AUDIT_SALT: "short" })).toThrow(/AUDIT_SALT/);
   });
+  it("TRUSTED_PROXY_HOPS defaults to 0 and must be a non-negative integer", () => {
+    const base = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", AUDIT_SALT: "0123456789abcdef", NODE_ENV: "test" };
+    expect(parseEnv(base).TRUSTED_PROXY_HOPS).toBe(0);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: "2" }).TRUSTED_PROXY_HOPS).toBe(2);
+    expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: "-1" })).toThrow(/TRUSTED_PROXY_HOPS/);
+    expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: "1.5" })).toThrow(/TRUSTED_PROXY_HOPS/);
+  });
 });

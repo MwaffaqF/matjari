@@ -52,10 +52,29 @@ describe("isInternalPath", () => {
 });
 
 describe("requestHost", () => {
-  it("prefers x-forwarded-host (set by Next.js; survives internal action-redirect fetches)", () => {
-    expect(requestHost("my.matjari.localhost:3000", "localhost:3000")).toBe("my.matjari.localhost:3000");
-    expect(requestHost(null, "admin.matjari.localhost:3000")).toBe("admin.matjari.localhost:3000");
-    expect(requestHost(" a.example, b.example", "x")).toBe("a.example");
-    expect(requestHost(null, null)).toBe("");
+  it("uses Host when it is under ROOT_DOMAIN and ignores a spoofed x-forwarded-host", () => {
+    expect(requestHost("shop-x.matjari.localhost:3000", "admin.matjari.localhost:3000", R)).toBe("shop-x.matjari.localhost:3000");
+    expect(requestHost("matjari.localhost:3000", "admin.matjari.localhost:3000", R)).toBe("matjari.localhost:3000");
+    expect(requestHost("My.Matjari.localhost:3000", null, R)).toBe("my.matjari.localhost:3000");
+  });
+
+  it("ignores a comma list on a real host", () => {
+    expect(requestHost("shop-x.matjari.localhost:3000", "admin.matjari.localhost:3000, shop-x.matjari.localhost:3000", R)).toBe(
+      "shop-x.matjari.localhost:3000",
+    );
+  });
+
+  it("on a loopback Host accepts a platform x-forwarded-host (last comma entry)", () => {
+    expect(requestHost("localhost:3000", "my.matjari.localhost:3000", R)).toBe("my.matjari.localhost:3000");
+    expect(requestHost("localhost:3000", "evil.example, admin.matjari.localhost:3000 ", R)).toBe("admin.matjari.localhost:3000");
+    expect(requestHost("localhost:3000", "matjari.localhost:3000", R)).toBe("matjari.localhost:3000");
+  });
+
+  it("on a loopback Host rejects a foreign or multi-label forwarded host", () => {
+    expect(requestHost("localhost:3000", "evil.example", R)).toBe("localhost:3000");
+    expect(requestHost("localhost:3000", "admin.matjari.localhost:3000, evil.example", R)).toBe("localhost:3000");
+    expect(requestHost("localhost:3000", "a.b.matjari.localhost:3000", R)).toBe("localhost:3000");
+    expect(requestHost("localhost:3000", "xmatjari.localhost:3000", R)).toBe("localhost:3000");
+    expect(requestHost(null, null, R)).toBe("");
   });
 });

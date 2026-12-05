@@ -5,6 +5,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   ROOT_DOMAIN: z.string().min(1),
   AUDIT_SALT: z.string().min(16),
+  // Reverse proxies in front of the app that append to x-forwarded-for (0 = none, e.g. local dev).
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

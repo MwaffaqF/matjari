@@ -63,6 +63,12 @@ describe("registerOwner", () => {
     await expect(registerOwner({ name: "a", identifier: "a@x.com", password: "12345678", countryIso: "SY" })).resolves.toBeDefined();
   });
 
+  it("assertSignupRateLimit gives requests without a known IP their own larger bucket", () => {
+    for (let i = 0; i < 50; i++) expect(() => assertSignupRateLimit(null)).not.toThrow();
+    expect(() => assertSignupRateLimit(null)).toThrow(expect.objectContaining({ code: "rate_limited" }));
+    expect(() => assertSignupRateLimit("ip-3")).not.toThrow();
+  });
+
   it("assertSignupRateLimit allows 5 signups per hour per IP hash", () => {
     for (let i = 0; i < 5; i++) expect(() => assertSignupRateLimit("ip-1")).not.toThrow();
     expect(() => assertSignupRateLimit("ip-1")).toThrow(expect.objectContaining({ code: "rate_limited" }));

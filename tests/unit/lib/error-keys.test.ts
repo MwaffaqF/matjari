@@ -3,7 +3,7 @@ import { z } from "zod";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
 import { AuthError } from "@/server/auth/errors";
-import { hashClientIp } from "@/server/lib/client-ip";
+import { clientIpFromForwardedFor, hashClientIp } from "@/server/lib/client-ip";
 import { AUTH_ERROR_KEYS, STORE_REQUEST_ERROR_KEYS, errorKeyFor } from "@/server/lib/error-keys";
 import { StoreRequestError } from "@/server/stores/requests";
 
@@ -44,13 +44,37 @@ describe("message files", () => {
   });
 });
 
+describe("clientIpFromForwardedFor", () => {
+  it("with 0 hops uses the right-most entry", () => {
+    expect(clientIpFromForwardedFor("6.6.6.6, 1.2.3.4", 0)).toBe("1.2.3.4");
+    expect(clientIpFromForwardedFor("1.2.3.4", 0)).toBe("1.2.3.4");
+  });
+
+  it("with N hops uses the entry N from the right, ignoring forged entries on the left", () => {
+    expect(clientIpFromForwardedFor("6.6.6.6, 1.2.3.4", 1)).toBe("1.2.3.4");
+    expect(clientIpFromForwardedFor("forged, 1.2.3.4, 10.0.0.1", 2)).toBe("1.2.3.4");
+    expect(clientIpFromForwardedFor("1.2.3.4, 10.0.0.1", 2)).toBe("1.2.3.4");
+  });
+
+  it("treats a list shorter than the hop count as missing", () => {
+    expect(clientIpFromForwardedFor("10.0.0.1", 2)).toBeNull();
+  });
+
+  it("treats a missing or blank header as missing and trims whitespace", () => {
+    expect(clientIpFromForwardedFor(null, 0)).toBeNull();
+    expect(clientIpFromForwardedFor(undefined, 1)).toBeNull();
+    expect(clientIpFromForwardedFor("  ,  ", 0)).toBeNull();
+    expect(clientIpFromForwardedFor("  1.2.3.4 ,  10.0.0.1  ", 1)).toBe("10.0.0.1");
+    expect(clientIpFromForwardedFor(" 1.2.3.4 ,, 10.0.0.1 ", 2)).toBe("1.2.3.4");
+  });
+});
+
 describe("hashClientIp", () => {
-  it("hashes the first forwarded address with the salt", () => {
-    const a = hashClientIp("1.2.3.4, 10.0.0.1", "salt-salt-salt-salt");
+  it("is a salted sha256 of the IP", () => {
+    const a = hashClientIp("1.2.3.4", "salt-salt-salt-salt");
     expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(a).toBe(hashClientIp(" 1.2.3.4 ", "salt-salt-salt-salt"));
+    expect(a).toBe(hashClientIp("1.2.3.4", "salt-salt-salt-salt"));
     expect(a).not.toBe(hashClientIp("1.2.3.5", "salt-salt-salt-salt"));
     expect(a).not.toBe(hashClientIp("1.2.3.4", "other-salt-other-salt"));
-    expect(hashClientIp(null, "s")).toBe(hashClientIp("", "s"));
   });
 });
