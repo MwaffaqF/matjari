@@ -3,6 +3,7 @@ import { unscopedDb } from "@/server/db/client";
 import {
   StoreRequestError,
   approveStoreRequest,
+  countPendingRequests,
   listPendingRequests,
   rejectStoreRequest,
   resubmitStoreRequest,
@@ -219,7 +220,7 @@ describe("review transitions", () => {
   });
 });
 
-describe("listPendingRequests", () => {
+describe("listPendingRequests and countPendingRequests", () => {
   it("lists pending requests oldest first with the owner", async () => {
     const third = await makeUser("third");
     const a = await submitStoreRequest(ownerId, input({ slug: "first-shop" }));
@@ -229,6 +230,15 @@ describe("listPendingRequests", () => {
     const list = await listPendingRequests();
     expect(list.map((s) => s.id)).toEqual([a.id, c.id]);
     expect(list[0].owner).toEqual({ id: ownerId, name: "owner", email: "owner@example.test", phone: null });
+  });
+
+  it("counts pending requests", async () => {
+    expect(await countPendingRequests()).toBe(0);
+    const a = await submitStoreRequest(ownerId, input({ slug: "first-shop" }));
+    await submitStoreRequest(otherId, input({ slug: "second-shop" }));
+    expect(await countPendingRequests()).toBe(2);
+    await rejectStoreRequest(adminId, a.id, "no");
+    expect(await countPendingRequests()).toBe(1);
   });
 });
 

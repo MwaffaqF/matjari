@@ -219,3 +219,7 @@ export async function listPendingRequests(): Promise<
     members[0] ? [{ ...store, owner: members[0].user }] : [],
   );
 }
+
+export async function countPendingRequests(): Promise<number> {
+  return unscopedDb.store.count({ where: { status: "pending" } });
+}
