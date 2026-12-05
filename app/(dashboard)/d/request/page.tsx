@@ -11,8 +11,8 @@ import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { listCountriesWithCurrencies, listProductTypes } from "@/server/reference/reference";
 import { getSupportWhatsappUrl } from "@/server/settings/settings";
 import { getOwnedStore } from "@/server/stores/owner";
-import { checkSlugAction, submitStoreRequestAction } from "../actions";
 import { sectionPath, storeDisplayHost, storeDisplayTemplate } from "@/server/routing/urls";
+import { checkSlugAction, submitStoreRequestAction } from "../actions";
 
 export default async function RequestPage() {
   const user = await requireUser("dashboard");

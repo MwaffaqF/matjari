@@ -7,8 +7,8 @@ import { getCurrentUser } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { listCountriesWithCurrencies } from "@/server/reference/reference";
-import { signupAction } from "../actions";
 import { sectionPath } from "@/server/routing/urls";
+import { signupAction } from "../actions";
 
 export default async function SignupPage() {
   if (await getCurrentUser("dashboard")) redirect(sectionPath("dashboard", "/"));

@@ -6,8 +6,8 @@ import { ForgotPassword } from "@/components/auth/forgot-password";
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/server/auth/guards";
-import { loginAction } from "../actions";
 import { sectionPath } from "@/server/routing/urls";
+import { loginAction } from "../actions";
 
 export default async function LoginPage() {
   if (await getCurrentUser("dashboard")) redirect(sectionPath("dashboard", "/"));

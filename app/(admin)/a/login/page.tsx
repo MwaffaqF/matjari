@@ -4,8 +4,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardHeader } from "@/components/ui/card";
 import { getCurrentUser } from "@/server/auth/guards";
-import { adminLoginAction } from "../actions";
 import { sectionPath } from "@/server/routing/urls";
+import { adminLoginAction } from "../actions";
 
 export default async function AdminLoginPage() {
   const user = await getCurrentUser("admin");

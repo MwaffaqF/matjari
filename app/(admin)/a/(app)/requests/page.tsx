@@ -7,8 +7,8 @@ import { requirePlatformRole } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
 import { listProductTypes } from "@/server/reference/reference";
 import { listPendingRequests } from "@/server/stores/requests";
-import { approveRequestAction, rejectRequestAction } from "../../actions";
 import { storeDisplayHost } from "@/server/routing/urls";
+import { approveRequestAction, rejectRequestAction } from "../../actions";
 
 export default async function RequestsPage() {
   const user = await requirePlatformRole("support");
