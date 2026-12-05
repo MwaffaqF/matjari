@@ -3,7 +3,7 @@
 Carried forward from the Plan 1 reviews. Plan 2 must start with the REQUIRED isolation item.
 
 ## Required before Plan 2 product/order/offer services
-- Cross-store links: composite (storeId, id) foreign keys or scoped ownership checks; decide recursive include/where scoping vs forbidding relation traversal from scoped models; scope pagination cursors. Same migration: partial unique index on AttributeDefinition (productTypeId, storeId, key), rename Offer.value for minor units, OfferTarget.category onDelete Cascade.
+- Cross-store links — DECIDED (owner, 2026-12-05): option A, composite (storeId, id) foreign keys enforced by the database, plus the scoped client refusing relation traversal from store data into platform models, plus store-checked pagination cursors. See design doc section 4.3. Same migration: partial unique index on AttributeDefinition (productTypeId, storeId, key), rename Offer.value for minor units, OfferTarget.category onDelete Cascade.
 
 ## Required before Plan 3 storefront routes
 - Internal-prefix 404 must also cover paths ending in static file extensions (e.g. /s/x/p/1.png) and //-prefixed paths.

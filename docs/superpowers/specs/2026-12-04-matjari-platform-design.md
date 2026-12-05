@@ -101,6 +101,10 @@ Rule: pages and server actions never call Prisma directly. They call functions i
 - All store-scoped reads and writes go through a data-access layer in `server/` that takes the current store context (resolved from the logged-in member in the dashboard, or from the host slug in the storefront) and always filters by `storeId`.
 - Implement this as a Prisma client extension that injects `storeId` into queries on store-scoped models and throws if the context is missing. Platform-admin code uses an explicit, separately named unscoped client.
 - Automated tests must prove that store A cannot read or modify store B's products, orders, offers or settings.
+- **Cross-store links are refused by the database (decided by the owner, option A).** Every link between store-owned rows includes the store: child tables reference their parent through a composite foreign key `(storeId, parentId)` → parent `(storeId, id)`, with a matching `@@unique([storeId, id])` on each parent. A row can therefore never point at another store's row, even if application code has a bug. This applies to product images, variants and categories, offer targets, delivery methods and city fees, order items and status changes, and store members.
+- **Reads cannot hop across stores.** The store-scoped client refuses `include`/`select`/relation filters that lead from store data into platform models that fan out to other stores (e.g. product → product type → all products). Features that need such data get it through dedicated functions that filter by store. Pagination cursors are checked to belong to the current store.
+- Chosen over separate databases or a schema per store: one database keeps hosting, structure updates and platform-wide admin numbers simple for many small stores, and any single store can still be exported by `storeId` to its own database later if ever needed.
+- This is the first task of Plan 2, before any product, offer or order features are built.
 
 ### 4.4 Tech stack
 
