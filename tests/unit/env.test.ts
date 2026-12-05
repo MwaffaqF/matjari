@@ -33,4 +33,12 @@ describe("parseEnv", () => {
     const dev = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", AUDIT_SALT: "0123456789abcdef" };
     expect(parseEnv(dev).TRUSTED_PROXY_HOPS).toBe(0);
   });
+  it("PREVIEW_PATH_ROUTING is a boolean from \"true\"/\"false\", default false", () => {
+    const base = { DATABASE_URL: "postgres://x", ROOT_DOMAIN: "a.b", AUDIT_SALT: "0123456789abcdef", NODE_ENV: "test" };
+    expect(parseEnv(base).PREVIEW_PATH_ROUTING).toBe(false);
+    expect(parseEnv({ ...base, PREVIEW_PATH_ROUTING: "" }).PREVIEW_PATH_ROUTING).toBe(false);
+    expect(parseEnv({ ...base, PREVIEW_PATH_ROUTING: "false" }).PREVIEW_PATH_ROUTING).toBe(false);
+    expect(parseEnv({ ...base, PREVIEW_PATH_ROUTING: "true" }).PREVIEW_PATH_ROUTING).toBe(true);
+    expect(() => parseEnv({ ...base, PREVIEW_PATH_ROUTING: "yes" })).toThrow(/PREVIEW_PATH_ROUTING/);
+  });
 });

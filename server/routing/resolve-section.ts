@@ -31,11 +31,23 @@ export function isInternalPath(pathname: string): boolean {
   return INTERNAL_PREFIXES.includes(first);
 }
 
+export type RoutingOptions = {
+  /** Path prefixes on the root host in development (local work without subdomains). */
+  devFallbacks?: boolean;
+  /** Path prefixes on the root host in any environment (PREVIEW_PATH_ROUTING, single-host deploys). */
+  previewPaths?: boolean;
+};
+
+/** The proxy's routing options: dev fallbacks never apply in production; preview paths follow the flag. */
+export function routingOptions(input: { nodeEnv: string; previewPathRouting: boolean }): Required<RoutingOptions> {
+  return { devFallbacks: input.nodeEnv !== "production", previewPaths: input.previewPathRouting };
+}
+
 export function resolveSection(
   host: string,
   pathname: string,
   rootDomain: string,
-  opts: { devFallbacks?: boolean } = {},
+  opts: RoutingOptions = {},
 ): ResolvedSection {
   const h = host.toLowerCase();
   const root = rootDomain.toLowerCase();
@@ -51,7 +63,7 @@ export function resolveSection(
     return { section: "marketing", rewrite: join("/m", pathname) };
   }
 
-  if (h === root && opts.devFallbacks) {
+  if (h === root && (opts.devFallbacks || opts.previewPaths)) {
     const fallback = fromPathFallback(pathname);
     if (fallback) return fallback;
   }

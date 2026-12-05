@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isInternalPath, requestHost, resolveSection } from "@/server/routing/resolve-section";
+import { isInternalPath, requestHost, resolveSection, routingOptions } from "@/server/routing/resolve-section";
 
 const R = "matjari.localhost:3000";
 const DEV = { devFallbacks: true };
@@ -39,6 +39,47 @@ describe("resolveSection", () => {
   });
   it("rewrites dotted storefront paths", () => {
     expect(resolveSection("shoes-ali.matjari.localhost:3000", "/p/x.y", R)).toEqual({ section: "storefront", slug: "shoes-ali", rewrite: "/s/shoes-ali/p/x.y" });
+  });
+});
+
+describe("resolveSection in preview path mode", () => {
+  const P = "matjari-preview.vercel.app";
+  const PREVIEW = { previewPaths: true };
+  it("routes section prefixes on the root host", () => {
+    expect(resolveSection(P, "/_admin", P, PREVIEW)).toEqual({ section: "admin", rewrite: "/a" });
+    expect(resolveSection(P, "/_admin/requests", P, PREVIEW)).toEqual({ section: "admin", rewrite: "/a/requests" });
+    expect(resolveSection(P, "/_dashboard/signup", P, PREVIEW)).toEqual({ section: "dashboard", rewrite: "/d/signup" });
+  });
+  it("rewrites /_s/{slug}/... to the storefront, lowercasing the slug", () => {
+    expect(resolveSection(P, "/_s/shoes-ali/x", P, PREVIEW)).toEqual({ section: "storefront", slug: "shoes-ali", rewrite: "/s/shoes-ali/x" });
+    expect(resolveSection(P, "/_s/Shoes-Ali", P, PREVIEW)).toEqual({ section: "storefront", slug: "shoes-ali", rewrite: "/s/shoes-ali" });
+  });
+  it("sends unknown and unprefixed paths to marketing", () => {
+    expect(resolveSection(P, "/", P, PREVIEW)).toEqual({ section: "marketing", rewrite: "/m" });
+    expect(resolveSection(P, "/pricing", P, PREVIEW)).toEqual({ section: "marketing", rewrite: "/m/pricing" });
+    expect(resolveSection(P, "/_s", P, PREVIEW)).toEqual({ section: "marketing", rewrite: "/m/_s" });
+    expect(resolveSection(P, "/_other/x", P, PREVIEW)).toEqual({ section: "marketing", rewrite: "/m/_other/x" });
+  });
+  it("still treats internal prefixes as internal (the proxy answers 404)", () => {
+    for (const p of ["/a/requests", "/d", "/s/shoes-ali", "/m"]) expect(isInternalPath(p)).toBe(true);
+    for (const p of ["/_admin/requests", "/_dashboard", "/_s/shoes-ali"]) expect(isInternalPath(p)).toBe(false);
+  });
+  it("keeps subdomain routing working alongside path routing", () => {
+    expect(resolveSection(`admin.${P}`, "/requests", P, PREVIEW)).toEqual({ section: "admin", rewrite: "/a/requests" });
+  });
+  it("only applies prefixes on the root host", () => {
+    expect(resolveSection("example.com", "/_admin", P, PREVIEW)).toEqual({ section: "marketing", rewrite: "/m/_admin" });
+  });
+});
+
+describe("routingOptions", () => {
+  it("enables dev fallbacks only outside production", () => {
+    expect(routingOptions({ nodeEnv: "development", previewPathRouting: false })).toEqual({ devFallbacks: true, previewPaths: false });
+    expect(routingOptions({ nodeEnv: "test", previewPathRouting: false })).toEqual({ devFallbacks: true, previewPaths: false });
+    expect(routingOptions({ nodeEnv: "production", previewPathRouting: false })).toEqual({ devFallbacks: false, previewPaths: false });
+  });
+  it("honours preview path routing in production", () => {
+    expect(routingOptions({ nodeEnv: "production", previewPathRouting: true })).toEqual({ devFallbacks: false, previewPaths: true });
   });
 });
 

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isInternalPath, requestHost, resolveSection } from "@/server/routing/resolve-section";
+import { isInternalPath, requestHost, resolveSection, routingOptions } from "@/server/routing/resolve-section";
 import { SESSION_COOKIE, sessionCookieRefresh } from "@/server/auth/session-cookie-policy";
 import { env } from "@/server/env";
 
@@ -7,9 +7,12 @@ export function proxy(request: NextRequest) {
   const host = requestHost(request.headers.get("host"), request.headers.get("x-forwarded-host"), env.ROOT_DOMAIN);
   const { pathname, search } = request.nextUrl;
   if (isInternalPath(pathname)) return new NextResponse(null, { status: 404 });
-  const { rewrite } = resolveSection(host, pathname, env.ROOT_DOMAIN, {
-    devFallbacks: process.env.NODE_ENV !== "production",
-  });
+  const { rewrite } = resolveSection(
+    host,
+    pathname,
+    env.ROOT_DOMAIN,
+    routingOptions({ nodeEnv: env.NODE_ENV, previewPathRouting: env.PREVIEW_PATH_ROUTING }),
+  );
   const url = request.nextUrl.clone();
   url.pathname = rewrite;
   url.search = search;

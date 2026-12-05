@@ -12,6 +12,11 @@ const envSchema = z
       (value) => (value === "" ? undefined : value),
       z.coerce.number().int().min(0).optional(),
     ),
+    // Single-host mode: sections live under /_admin, /_dashboard and /_s/{slug} on ROOT_DOMAIN.
+    PREVIEW_PATH_ROUTING: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ),
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   })
   .superRefine((value, ctx) => {
