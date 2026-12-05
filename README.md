@@ -48,7 +48,8 @@ whose name does not end in `_test`.
   app and serve a TLS certificate that covers `*.ROOT_DOMAIN`.
 - `TRUSTED_PROXY_HOPS` is required in production: the number of reverse proxies in front of the app that
   append to `X-Forwarded-For` (0 if clients connect directly). Set it per deployment; a wrong value makes the
-  client IP used for rate limits and audit logs spoofable or wrong.
+  client IP used for rate limits and audit logs spoofable or wrong. `next build` runs with
+  `NODE_ENV=production`, so the variable must be set wherever the app is built too.
 - `AUDIT_SALT`: a long random string. Audit logs and rate limits store `sha256(ip + AUDIT_SALT)`; changing the
   salt breaks continuity with IP hashes recorded before.
 - `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`: the first platform admin. The password must be at least 8
