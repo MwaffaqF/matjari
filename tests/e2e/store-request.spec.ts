@@ -3,38 +3,40 @@ import { expect, test } from "@playwright/test";
 import {
   ADMIN,
   MY,
+  ROOT,
   approveRequest,
   createOwnerWithActiveStore,
   createOwnerWithRequest,
   loginOwner,
   rejectRequest,
   resetPassword,
+  storeDisplay,
   storefront,
   suspendStore,
 } from "./support/fixtures";
 
 test("owner requests a store, admin approves, owner reaches the dashboard", async ({ browser }) => {
   const owner = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-  await owner.goto("http://my.matjari.localhost:3000/signup");
+  await owner.goto(`${MY}/signup`);
   await owner.getByLabel("الاسم").fill("علي");
   await owner.getByLabel("رقم الهاتف أو البريد الإلكتروني").fill("0944 123 456");
   await owner.getByLabel("كلمة المرور").fill("secret123");
   await owner.getByRole("button", { name: "إنشاء حساب" }).click();
   await owner.getByLabel("اسم المتجر بالعربية").fill("أحذية علي");
   await owner.getByLabel("رابط المتجر").fill("shoes-ali");
-  await expect(owner.getByText("shoes-ali.matjari.localhost:3000")).toBeVisible();
+  await expect(owner.getByText(storeDisplay("shoes-ali"))).toBeVisible();
   await expect(owner.getByText("الرابط متاح")).toBeVisible();
   await owner.getByRole("button", { name: "إرسال الطلب" }).click();
   await expect(owner.getByText("طلبك قيد المراجعة")).toBeVisible();
-  await owner.goto("http://my.matjari.localhost:3000/"); // guarded page
+  await owner.goto(MY); // guarded page
   await expect(owner).toHaveURL(/\/request$/);
 
   const cust = await browser.newPage();
-  await cust.goto("http://shoes-ali.matjari.localhost:3000/");
+  await cust.goto(storefront("shoes-ali"));
   await expect(cust.getByText("قريباً")).toBeVisible();
 
   const admin = await browser.newPage();
-  await admin.goto("http://admin.matjari.localhost:3000/login");
+  await admin.goto(`${ADMIN}/login`);
   await admin.getByLabel("رقم الهاتف أو البريد الإلكتروني").fill(process.env.SEED_ADMIN_EMAIL!);
   await admin.getByLabel("كلمة المرور").fill(process.env.SEED_ADMIN_PASSWORD!);
   await admin.getByRole("button", { name: "تسجيل الدخول" }).click();
@@ -44,12 +46,12 @@ test("owner requests a store, admin approves, owner reaches the dashboard", asyn
   await admin.getByLabel("كلمة المرور الجديدة").fill("admin-new-secret");
   await admin.getByRole("button", { name: "تغيير كلمة المرور" }).click();
   await expect(admin.getByTestId("pending-count")).toBeVisible();
-  await admin.goto("http://admin.matjari.localhost:3000/requests");
+  await admin.goto(`${ADMIN}/requests`);
   await admin.getByRole("row", { name: /أحذية علي/ }).getByRole("button", { name: "قبول" }).click();
   // Other tests may leave pending requests behind, so check this row only.
   await expect(admin.getByRole("row", { name: /أحذية علي/ })).toHaveCount(0);
 
-  await owner.goto("http://my.matjari.localhost:3000/");
+  await owner.goto(MY);
   await expect(owner.getByRole("navigation", { name: "القائمة الرئيسية" })).toBeVisible();
   await cust.reload();
   await expect(cust.getByText("أحذية علي")).toBeVisible();
@@ -92,8 +94,9 @@ test("an owner session does not open the admin site", async ({ page }) => {
   await expect(page).toHaveURL(`${ADMIN}/login`);
 
   // Internal route prefixes are never reachable directly.
-  const res = await page.goto(`${MY}/a/requests`);
-  expect(res?.status()).toBe(404);
+  for (const url of [`${MY}/a/requests`, `${ROOT}/a/requests`, `${ROOT}/d`, `${ROOT}/s/${owner.slug}`]) {
+    expect((await page.goto(url))?.status()).toBe(404);
+  }
 });
 
 test("forced password change after support reset", async ({ page }) => {
@@ -102,7 +105,7 @@ test("forced password change after support reset", async ({ page }) => {
 
   await loginOwner(page, owner.identifier, temp);
   await expect(page).toHaveURL(/\/change-password$/);
-  await page.goto(`${MY}/`);
+  await page.goto(MY);
   await expect(page).toHaveURL(/\/change-password$/);
   await page.goto(`${MY}/request`);
   await expect(page).toHaveURL(/\/change-password$/);
@@ -164,14 +167,14 @@ test("the whole flow works in English", async ({ page }) => {
   await page.getByLabel("Store link").fill("admin");
   await expect(page.getByText("This link is reserved")).toBeVisible();
   await page.getByLabel("Store link").fill(slug);
-  await expect(page.getByText(`${slug}.matjari.localhost:3000`)).toBeVisible();
+  await expect(page.getByText(storeDisplay(slug))).toBeVisible();
   await expect(page.getByText("This link is available")).toBeVisible();
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("Your request is under review")).toBeVisible();
   await expect(page.getByText("Sara's Store")).toBeVisible();
 
   approveRequest(slug);
-  await page.goto(`${MY}/`);
+  await page.goto(MY);
   await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sara's Store" })).toBeVisible();
   await page.goto(`${MY}/orders`);

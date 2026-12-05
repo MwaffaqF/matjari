@@ -13,6 +13,8 @@ process.env.SEED_ADMIN_PASSWORD ??= "change-me-please";
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",
+  // Preview-path-mode-only specs run under playwright.preview.config.ts.
+  testIgnore: "preview/**",
   globalSetup: "./tests/e2e/support/global-setup.ts",
   timeout: 60_000,
   expect: { timeout: 15_000 },
