@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requirePlatformRole } from "@/server/auth/guards";
 import { countPendingRequests } from "@/server/stores/requests";
+import { sectionPath } from "@/server/routing/urls";
 
 export default async function AdminOverview() {
   await requirePlatformRole("support");
@@ -16,7 +17,7 @@ export default async function AdminOverview() {
         <span data-testid="pending-count" className="font-heading text-4xl font-bold tabular-nums">
           {pendingCount}
         </span>
-        <Link href="/requests" className={buttonVariants({ variant: "outline" })}>
+        <Link href={sectionPath("admin", "/requests")} className={buttonVariants({ variant: "outline" })}>
           {t("viewRequests")}
         </Link>
       </Card>

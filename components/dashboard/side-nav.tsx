@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, isActive } from "./nav-items";
+import { NAV_ITEMS, isActive, navHref } from "./nav-items";
 
 /** Side bar for screens of 1024px and wider. */
-export function SideNav({ storeName }: { storeName: string }) {
+export function SideNav({ storeName, basePath }: { storeName: string; basePath: string }) {
   const t = useTranslations("dashboard");
   const pathname = usePathname();
   return (
@@ -18,11 +18,11 @@ export function SideNav({ storeName }: { storeName: string }) {
       <nav aria-label={t("navLabel")}>
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
-            const active = isActive(pathname, href);
+            const active = isActive(pathname, basePath, href);
             return (
               <li key={key}>
                 <Link
-                  href={href}
+                  href={navHref(basePath, href)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",

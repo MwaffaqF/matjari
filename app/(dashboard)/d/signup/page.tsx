@@ -8,9 +8,10 @@ import { localized } from "@/server/lib/localized";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { listCountriesWithCurrencies } from "@/server/reference/reference";
 import { signupAction } from "../actions";
+import { sectionPath } from "@/server/routing/urls";
 
 export default async function SignupPage() {
-  if (await getCurrentUser()) redirect("/");
+  if (await getCurrentUser("dashboard")) redirect(sectionPath("dashboard", "/"));
   const [t, locale, countries] = await Promise.all([
     getTranslations("auth"),
     getLocale(),
@@ -28,6 +29,7 @@ export default async function SignupPage() {
           action={signupAction}
           countries={countries.map((c) => ({ isoCode: c.isoCode, label: localized(c.nameAr, c.nameEn, lang) }))}
           defaultCountry={DEFAULT_COUNTRY_ISO}
+          loginHref={sectionPath("dashboard", "/login")}
         />
       </Card>
     </AuthShell>

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { unscopedDb } from "@/server/db/client";
 import {
-  SESSION_COOKIE,
   createSession,
   invalidateSession,
   invalidateUserSessions,
@@ -125,7 +124,6 @@ describe("sessions", () => {
   });
 
   it("cookie is host-only, httpOnly, lax and expires with the session", () => {
-    expect(SESSION_COOKIE).toBe("matjari_session");
     const expiresAt = new Date(Date.now() + DAY);
     const opts = sessionCookieOptions(expiresAt);
     expect(opts).toEqual({ httpOnly: true, sameSite: "lax", secure: false, path: "/", expires: expiresAt });

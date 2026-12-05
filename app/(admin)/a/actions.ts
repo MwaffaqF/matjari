@@ -11,6 +11,7 @@ import { errorKeyFor } from "@/server/lib/error-keys";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { requestClientIp } from "@/server/lib/request-ip";
 import { approveStoreRequest, rejectStoreRequest } from "@/server/stores/requests";
+import { sectionPath } from "@/server/routing/urls";
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(1).max(256),
@@ -25,11 +26,11 @@ export async function adminLoginAction(formData: FormData): Promise<FormState> {
   if (!parsed.success) return { error: "invalid_input" };
   try {
     const { token, expiresAt } = await login({ ...parsed.data, countryIso: DEFAULT_COUNTRY_ISO, requiredRole: "support" });
-    await setSessionCookie(token, expiresAt);
+    await setSessionCookie("admin", token, expiresAt);
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
-  redirect("/");
+  redirect(sectionPath("admin", "/"));
 }
 
 const idSchema = z.string().min(1).max(64);

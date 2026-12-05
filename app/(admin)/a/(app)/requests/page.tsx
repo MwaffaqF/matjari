@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { RequestActions } from "@/components/admin/request-actions";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requirePlatformRole } from "@/server/auth/guards";
-import { env } from "@/server/env";
 import { localized } from "@/server/lib/localized";
 import { listProductTypes } from "@/server/reference/reference";
 import { listPendingRequests } from "@/server/stores/requests";
 import { approveRequestAction, rejectRequestAction } from "../../actions";
+import { storeDisplayHost } from "@/server/routing/urls";
 
 export default async function RequestsPage() {
   const user = await requirePlatformRole("support");
@@ -31,7 +31,7 @@ export default async function RequestsPage() {
       storeNameAlt: lang === "ar" ? r.nameEn : null,
       ownerName: r.owner.name,
       contact: r.owner.phone ?? r.owner.email ?? "",
-      link: `${r.slug}.${env.ROOT_DOMAIN}`,
+      link: storeDisplayHost(r.slug),
       businessType: type ? localized(type.nameAr, type.nameEn, lang) : r.businessType === "other" ? tRequest("businessOther") : r.businessType,
       note: r.requestNote,
       submittedAt: format.dateTime(r.createdAt, { dateStyle: "medium", timeStyle: "short", numberingSystem: "latn" }),

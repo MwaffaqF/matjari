@@ -6,18 +6,18 @@ import { StoreRequestForm, type StoreRequestValues } from "@/components/dashboar
 import { LogoutButton } from "@/components/logout-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/server/auth/guards";
-import { env } from "@/server/env";
 import { localized } from "@/server/lib/localized";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
 import { listCountriesWithCurrencies, listProductTypes } from "@/server/reference/reference";
 import { getSupportWhatsappUrl } from "@/server/settings/settings";
 import { getOwnedStore } from "@/server/stores/owner";
 import { checkSlugAction, submitStoreRequestAction } from "../actions";
+import { sectionPath, storeDisplayHost, storeDisplayTemplate } from "@/server/routing/urls";
 
 export default async function RequestPage() {
-  const user = await requireUser();
+  const user = await requireUser("dashboard");
   const store = await getOwnedStore(user.id);
-  if (store?.status === "active") redirect("/");
+  if (store?.status === "active") redirect(sectionPath("dashboard", "/"));
 
   const [t, locale, countries, productTypes, whatsapp] = await Promise.all([
     getTranslations("request"),
@@ -54,7 +54,7 @@ export default async function RequestPage() {
     const details: [string, string | null | undefined, boolean?][] = [
       [t("nameAr"), store.nameAr],
       [t("nameEn"), store.nameEn],
-      [t("slug"), `${store.slug}.${env.ROOT_DOMAIN}`, true],
+      [t("slug"), storeDisplayHost(store.slug), true],
       [t("country"), country ? localized(country.nameAr, country.nameEn, lang) : null],
       [t("currency"), currency ? `${localized(currency.nameAr, currency.nameEn, lang)} (${currency.code})` : null],
       [t("businessType"), type?.label ?? store.businessType],
@@ -88,7 +88,7 @@ export default async function RequestPage() {
           ) : null}
           {support}
         </Card>
-        <LogoutButton />
+        <LogoutButton section="dashboard" />
       </AuthShell>
     );
   }
@@ -142,12 +142,12 @@ export default async function RequestPage() {
           checkSlug={checkSlugAction}
           countries={countryOptions}
           businessTypes={businessTypes}
-          rootDomain={env.ROOT_DOMAIN}
+          slugDisplay={storeDisplayTemplate()}
           defaults={defaults}
           resubmit={store?.status === "rejected"}
         />
       </Card>
-      <LogoutButton />
+      <LogoutButton section="dashboard" />
     </AuthShell>
   );
 }

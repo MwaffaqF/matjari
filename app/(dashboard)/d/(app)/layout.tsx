@@ -6,6 +6,7 @@ import { SideNav } from "@/components/dashboard/side-nav";
 import { PageHeader } from "@/components/page-header";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
+import { sectionPrefix } from "@/server/routing/urls";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { store } = await requireStoreAccess();
@@ -13,14 +14,14 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const storeName = localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar");
   return (
     <div className="flex min-h-dvh">
-      <SideNav storeName={storeName} />
+      <SideNav storeName={storeName} basePath={sectionPrefix("dashboard")} />
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader>
           <Wordmark className="lg:invisible" />
         </PageHeader>
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-24 lg:pb-6">{children}</main>
       </div>
-      <BottomNav />
+      <BottomNav basePath={sectionPrefix("dashboard")} />
     </div>
   );
 }

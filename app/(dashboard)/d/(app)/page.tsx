@@ -2,14 +2,12 @@ import { ExternalLink } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Card } from "@/components/ui/card";
 import { requireStoreAccess } from "@/server/auth/guards";
-import { env } from "@/server/env";
 import { localized } from "@/server/lib/localized";
+import { storeDisplayHost, storeUrl } from "@/server/routing/urls";
 
 export default async function DashboardHome() {
   const { store, user } = await requireStoreAccess();
   const [t, locale] = await Promise.all([getTranslations("dashboard"), getLocale()]);
-  const host = `${store.slug}.${env.ROOT_DOMAIN}`;
-  const scheme = env.NODE_ENV === "production" ? "https" : "http";
   return (
     <section className="flex flex-col gap-4">
       <h1 className="font-heading text-2xl font-bold">{localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar")}</h1>
@@ -17,12 +15,12 @@ export default async function DashboardHome() {
       <Card className="border-transparent bg-primary text-primary-foreground">
         <span className="text-sm text-primary-foreground/85">{t("storeLink")}</span>
         <a
-          href={`${scheme}://${host}`}
+          href={storeUrl(store.slug)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex min-h-11 items-center justify-between gap-2 self-start rounded-full bg-accent px-4 font-medium text-accent-foreground hover:bg-accent/85"
         >
-          <span dir="ltr">{host}</span>
+          <span dir="ltr">{storeDisplayHost(store.slug)}</span>
           <ExternalLink aria-hidden className="size-4" />
         </a>
       </Card>

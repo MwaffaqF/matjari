@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, isActive } from "./nav-items";
+import { NAV_ITEMS, isActive, navHref } from "./nav-items";
 
 /** Phone tab bar (hidden from 1024px, where the side bar takes over). */
-export function BottomNav() {
+export function BottomNav({ basePath }: { basePath: string }) {
   const t = useTranslations("dashboard");
   const pathname = usePathname();
   return (
@@ -17,11 +17,11 @@ export function BottomNav() {
     >
       <ul className="mx-auto flex max-w-md">
         {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
-          const active = isActive(pathname, href);
+          const active = isActive(pathname, basePath, href);
           return (
             <li key={key} className="flex-1">
               <Link
-                href={href}
+                href={navHref(basePath, href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs",

@@ -7,9 +7,10 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/server/auth/guards";
 import { loginAction } from "../actions";
+import { sectionPath } from "@/server/routing/urls";
 
 export default async function LoginPage() {
-  if (await getCurrentUser()) redirect("/");
+  if (await getCurrentUser("dashboard")) redirect(sectionPath("dashboard", "/"));
   const t = await getTranslations("auth");
   return (
     <AuthShell>
@@ -24,7 +25,7 @@ export default async function LoginPage() {
               <ForgotPassword />
               <p className="text-center text-sm text-muted-foreground">
                 {t("noAccount")}{" "}
-                <Link href="/signup" className="font-medium text-link underline underline-offset-4">
+                <Link href={sectionPath("dashboard", "/signup")} className="font-medium text-link underline underline-offset-4">
                   {t("signupLink")}
                 </Link>
               </p>

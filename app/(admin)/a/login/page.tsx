@@ -5,10 +5,11 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardHeader } from "@/components/ui/card";
 import { getCurrentUser } from "@/server/auth/guards";
 import { adminLoginAction } from "../actions";
+import { sectionPath } from "@/server/routing/urls";
 
 export default async function AdminLoginPage() {
-  const user = await getCurrentUser();
-  if (user && user.platformRole !== "none") redirect("/");
+  const user = await getCurrentUser("admin");
+  if (user && user.platformRole !== "none") redirect(sectionPath("admin", "/"));
   const t = await getTranslations();
   return (
     <AuthShell title={t("admin.title")}>

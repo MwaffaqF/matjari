@@ -14,9 +14,10 @@ type Props = {
   action: (formData: FormData) => Promise<FormState>;
   countries: { isoCode: string; label: string }[];
   defaultCountry: string;
+  loginHref: string;
 };
 
-export function SignupForm({ action, countries, defaultCountry }: Props) {
+export function SignupForm({ action, countries, defaultCountry, loginHref }: Props) {
   const t = useTranslations("auth");
   const { state, pending, onSubmit } = useServerForm(action);
   return (
@@ -43,7 +44,7 @@ export function SignupForm({ action, countries, defaultCountry }: Props) {
       <SubmitButton pending={pending}>{t("signupSubmit")}</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="font-medium text-link underline underline-offset-4">
+        <Link href={loginHref} className="font-medium text-link underline underline-offset-4">
           {t("loginLink")}
         </Link>
       </p>

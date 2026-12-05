@@ -5,7 +5,7 @@ import { unscopedDb } from "@/server/db/client";
 import { env } from "@/server/env";
 import { SESSION_TOKEN_PATTERN, SESSION_TTL_MS, buildSessionCookieOptions } from "./session-cookie-policy";
 
-export { SESSION_COOKIE } from "./session-cookie-policy";
+export { sessionCookieName, type AuthSection } from "./session-cookie-policy";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RENEW_BELOW_MS = 15 * DAY_MS;

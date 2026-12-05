@@ -34,14 +34,15 @@ type Props = {
   checkSlug: (slug: string) => Promise<SlugCheckResult>;
   countries: { id: string; label: string; currencies: { id: string; label: string }[] }[];
   businessTypes: { value: string; label: string }[];
-  rootDomain: string;
+  /** How the server writes a store address: `{prefix}{slug}{suffix}`. */
+  slugDisplay: { prefix: string; suffix: string };
   defaults: StoreRequestValues;
   resubmit?: boolean;
 };
 
 const DEBOUNCE_MS = 350;
 
-export function StoreRequestForm({ action, checkSlug, countries, businessTypes, rootDomain, defaults, resubmit }: Props) {
+export function StoreRequestForm({ action, checkSlug, countries, businessTypes, slugDisplay, defaults, resubmit }: Props) {
   const t = useTranslations("request");
   const { state, pending, onSubmit } = useServerForm(action);
   const [slug, setSlug] = useState(defaults.slug);
@@ -106,7 +107,7 @@ export function StoreRequestForm({ action, checkSlug, countries, businessTypes, 
             <span>{t("slugHint")}</span>
             {preview ? (
               <span id="slug-preview" dir="ltr" className="self-start font-medium text-foreground">
-                {`${preview}.${rootDomain}`}
+                {`${slugDisplay.prefix}${preview}${slugDisplay.suffix}`}
               </span>
             ) : null}
             <SlugStatusText status={slugStatus} />

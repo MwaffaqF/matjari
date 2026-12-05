@@ -17,6 +17,7 @@ import { listCountriesWithCurrencies } from "@/server/reference/reference";
 import { getOwnedStore } from "@/server/stores/owner";
 import { resubmitStoreRequest, submitStoreRequest } from "@/server/stores/requests";
 import { checkSlugAvailability, type SlugAvailability } from "@/server/stores/slug-availability";
+import { sectionPath } from "@/server/routing/urls";
 
 const text = (formData: FormData, name: string) => {
   const value = formData.get(name);
@@ -46,11 +47,11 @@ export async function signupAction(formData: FormData): Promise<FormState> {
     assertSignupRateLimit(ip === null ? null : hashClientIp(ip, env.AUDIT_SALT));
     const user = await registerOwner(parsed.data);
     const { token, expiresAt } = await createSession(user.id);
-    await setSessionCookie(token, expiresAt);
+    await setSessionCookie("dashboard", token, expiresAt);
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
-  redirect("/request");
+  redirect(sectionPath("dashboard", "/request"));
 }
 
 const loginSchema = z.object({
@@ -63,23 +64,23 @@ export async function loginAction(formData: FormData): Promise<FormState> {
   if (!parsed.success) return { error: "invalid_input" };
   try {
     const { token, expiresAt } = await login({ ...parsed.data, countryIso: DEFAULT_COUNTRY_ISO });
-    await setSessionCookie(token, expiresAt);
+    await setSessionCookie("dashboard", token, expiresAt);
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
   // The guards send the user on to /change-password or /request when needed.
-  redirect("/");
+  redirect(sectionPath("dashboard", "/"));
 }
 
 /** Live store-link check for the request form. The owner's own rejected store keeps its link. */
 export async function checkSlugAction(slug: string): Promise<SlugAvailability> {
-  const user = await requireUser();
+  const user = await requireUser("dashboard");
   const own = await getOwnedStore(user.id);
   return checkSlugAvailability(String(slug).slice(0, 64), own?.status === "rejected" ? own.id : undefined);
 }
 
 export async function submitStoreRequestAction(formData: FormData): Promise<FormState> {
-  const user = await requireUser();
+  const user = await requireUser("dashboard");
   const input = {
     nameAr: text(formData, "nameAr"),
     nameEn: text(formData, "nameEn"),
@@ -97,5 +98,5 @@ export async function submitStoreRequestAction(formData: FormData): Promise<Form
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
-  redirect("/request");
+  redirect(sectionPath("dashboard", "/request"));
 }

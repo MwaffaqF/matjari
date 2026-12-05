@@ -16,7 +16,7 @@ export default async function MorePage() {
         <p dir="ltr" className="self-start text-sm text-muted-foreground">
           {user.email ?? user.phone}
         </p>
-        <LogoutButton />
+        <LogoutButton section="dashboard" />
       </Card>
     </div>
   );

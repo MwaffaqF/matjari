@@ -5,6 +5,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { LogoutButton } from "@/components/logout-button";
 import { PageHeader } from "@/components/page-header";
 import { requirePlatformRole } from "@/server/auth/guards";
+import { sectionPath } from "@/server/routing/urls";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requirePlatformRole("support");
@@ -21,18 +22,18 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <nav aria-label={t("navLabel")}>
           <ul className="flex gap-1">
             <li>
-              <Link href="/" className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
+              <Link href={sectionPath("admin", "/")} className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
                 {t("overview")}
               </Link>
             </li>
             <li>
-              <Link href="/requests" className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
+              <Link href={sectionPath("admin", "/requests")} className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
                 {t("requests")}
               </Link>
             </li>
           </ul>
         </nav>
-        <LogoutButton />
+        <LogoutButton section="admin" />
       </div>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
     </div>
