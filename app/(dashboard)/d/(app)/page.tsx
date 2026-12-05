@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ShareCard } from "@/components/dashboard/share-card";
 import { Card } from "@/components/ui/card";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
@@ -24,6 +25,7 @@ export default async function DashboardHome() {
           <ExternalLink aria-hidden className="size-4" />
         </a>
       </Card>
+      <ShareCard url={storeUrl(store.slug)} storeName={localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar")} />
     </section>
   );
 }

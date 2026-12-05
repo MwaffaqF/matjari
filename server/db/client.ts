@@ -28,16 +28,18 @@
  *       $runCommandRaw) throws `StoreScopeError` and is absent from the type;
  *     - unknown operations on scoped models throw.
  *
- * LIMITATION - nested relation reads and writes on SCOPED models are NOT scoped. Only the
- * top-level model of a call is rewritten. An `include`/`select` from a scoped row follows its
- * relations unfiltered (e.g. `product.findMany({ include: { productType: { include: { products: true } } } })`
- * or `storeMember` -> `user` -> `memberships` -> `store` would reach other stores' rows), so store
- * code must only include relations that point to its own store's rows. Likewise, in
- *     scopedDb(id).product.create({ data: { ..., images: { create: [{ url }] } } })
- * the nested ProductImage rows get no storeId injected (and `include`/`select` of relations are
- * not filtered). Callers must set `storeId` explicitly on nested rows, or (preferred) create the
- * child rows with their own top-level scoped call. Scoped writes must use scalar foreign keys
- * (`productId`, unchecked input) rather than relation `connect` on the scoped row itself.
+ * TRAVERSAL - include/select/where/having/orderBy on a scoped model may follow relations only to
+ * other scoped models (the database guarantees those rows belong to the same store: composite
+ * foreign keys, plus triggers for optional links) or scalar-only into reference models; any other
+ * relation (store, user, ...) throws `StoreScopeError`. See SCOPED_RELATIONS.
+ *
+ * WRITES - scoped writes accept scalar columns only: any relation key in data/create/update (nested
+ * create/connect/update, including `store`) throws `StoreScopeError`. Create child rows with their
+ * own top-level scoped call using scalar foreign keys (`productId`); the database rejects a foreign
+ * key that points at another store's row, and `storeId` itself can never change (trigger).
+ *
+ * CURSORS - a pagination cursor may only be `{ id }`; it is rewritten to the `(storeId, id)` unique
+ * key, so a foreign id never anchors the page.
  */
 import { PrismaPg } from "@prisma/adapter-pg";
 import type { ITXClientDenyList } from "@prisma/client/runtime/client";
@@ -61,6 +63,7 @@ export const STORE_SCOPED_MODELS = [
   "StoreMember",
   "Category",
   "Product",
+  "ProductCategory",
   "ProductImage",
   "ProductVariant",
   "Offer",
@@ -171,6 +174,136 @@ function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string,
   checkOrderBy(args.orderBy);
 }
 
+/**
+ * Relation fields of every scoped model and the model they lead to. Kept in step with
+ * prisma/schema.prisma by a unit test. Links between scoped models are guaranteed same-store by
+ * the database (composite foreign keys, plus triggers for optional links), so traversal between
+ * scoped models is safe; traversal into any other model is refused, except scalar-only reads of
+ * reference models.
+ */
+export const SCOPED_RELATIONS: Record<StoreScopedModel, Record<string, Prisma.ModelName>> = {
+  StoreMember: { user: "User", store: "Store" },
+  StoreFeature: { store: "Store", enabledBy: "User" },
+  Category: { store: "Store", parent: "Category", children: "Category", products: "ProductCategory", offerTargets: "OfferTarget" },
+  Product: {
+    store: "Store",
+    productType: "ProductType",
+    categories: "ProductCategory",
+    images: "ProductImage",
+    variants: "ProductVariant",
+    offerTargets: "OfferTarget",
+    orderItems: "OrderItem",
+  },
+  ProductCategory: { store: "Store", product: "Product", category: "Category" },
+  ProductImage: { store: "Store", product: "Product" },
+  ProductVariant: { store: "Store", product: "Product", orderItems: "OrderItem" },
+  Offer: { store: "Store", targets: "OfferTarget", orderItems: "OrderItem" },
+  OfferTarget: { store: "Store", offer: "Offer", product: "Product", category: "Category" },
+  DeliveryMethod: { store: "Store", storeCities: "StoreCity", orders: "Order" },
+  StoreCity: { store: "Store", deliveryMethod: "DeliveryMethod", city: "City" },
+  Order: {
+    store: "Store",
+    deliveryMethod: "DeliveryMethod",
+    city: "City",
+    currency: "Currency",
+    items: "OrderItem",
+    statusChanges: "OrderStatusChange",
+  },
+  OrderItem: { store: "Store", order: "Order", product: "Product", variant: "ProductVariant", offer: "Offer" },
+  OrderStatusChange: { store: "Store", order: "Order", by: "User" },
+};
+
+const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);
+
+/**
+ * Check include/select/where/having/orderBy of a scoped model's args: every relation followed must
+ * lead to another scoped model (checked recursively) or be a scalar-only read of a reference model.
+ */
+function assertScopedTraversal(model: StoreScopedModel, args: unknown, path: string): void {
+  if (!isObj(args)) return;
+  const relations = SCOPED_RELATIONS[model];
+  const refuse = (place: string, target: string): never => {
+    throw new StoreScopeError(`${path}: ${place} leads to ${target}, which is outside the store scope`);
+  };
+  const follow = (place: string, key: string, value: unknown, kind: "nested" | "filter" | "orderBy"): void => {
+    const target = relations[key];
+    if (target === undefined) return; // scalar (or unknown: Prisma validates it)
+    if (SCOPED.has(target)) {
+      const scoped = target as StoreScopedModel;
+      if (kind === "nested") assertScopedTraversal(scoped, value, `${path}.${key}`);
+      else if (kind === "filter") checkRelationFilter(scoped, value, `${place}.${key}`);
+      else checkOrderByFor(scoped, value, `${place}.${key}`);
+      return;
+    }
+    if (REFERENCE.has(target)) {
+      const ref = target as ReferenceModel;
+      if (kind === "nested") {
+        if (value === true) return;
+        assertReferenceArgsScalarOnly(ref, `${path}.${key}`, value);
+      } else if (kind === "filter") {
+        const inner = isObj(value) ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, RELATION_FILTER_OPS.has(k) ? v : { [k]: v }])) : value;
+        for (const v of Object.values(isObj(inner) ? inner : {})) assertReferenceArgsScalarOnly(ref, `${place}.${key}`, { where: v });
+      } else {
+        assertReferenceArgsScalarOnly(ref, `${place}.${key}`, { orderBy: value });
+      }
+      return;
+    }
+    refuse(`${place}.${key}`, target);
+  };
+  const checkRelationFilter = (target: StoreScopedModel, value: unknown, place: string): void => {
+    if (!isObj(value)) return;
+    for (const [op, inner] of Object.entries(value)) {
+      if (RELATION_FILTER_OPS.has(op)) assertScopedTraversal(target, { where: inner }, place);
+      else assertScopedTraversal(target, { where: { [op]: inner } }, place);
+    }
+  };
+  const checkFilter = (value: unknown, place: string): void => {
+    if (Array.isArray(value)) return value.forEach((v) => checkFilter(v, place));
+    if (!isObj(value)) return;
+    for (const [key, inner] of Object.entries(value)) {
+      if (LOGICAL_KEYS.has(key)) checkFilter(inner, place);
+      else follow(place, key, inner, "filter");
+    }
+  };
+  const checkOrderByFor = (target: StoreScopedModel, value: unknown, place: string): void =>
+    assertScopedTraversal(target, { orderBy: value }, place);
+  const checkOrderBy = (value: unknown, place: string): void => {
+    if (Array.isArray(value)) return value.forEach((v) => checkOrderBy(v, place));
+    if (!isObj(value)) return;
+    for (const [key, inner] of Object.entries(value)) {
+      if (key === "_count" || key === "_relevance") continue;
+      follow(place, key, inner, "orderBy");
+    }
+  };
+  const checkCount = (value: unknown, place: string): void => {
+    if (value === true || !isObj(value)) return;
+    const select = value.select;
+    if (!isObj(select)) return;
+    for (const [key, inner] of Object.entries(select)) {
+      const target = relations[key];
+      if (target !== undefined && !SCOPED.has(target)) refuse(`${place}._count.${key}`, target);
+      if (target !== undefined && isObj(inner)) checkRelationFilter(target as StoreScopedModel, { some: inner.where }, `${place}._count.${key}`);
+    }
+  };
+  for (const part of ["include", "select"] as const) {
+    const value = args[part];
+    if (!isObj(value)) continue;
+    for (const [key, inner] of Object.entries(value)) {
+      if (key === "_count") checkCount(inner, `${path}.${part}`);
+      else if (inner !== false && inner !== undefined) follow(`${path}.${part}`, key, inner, "nested");
+    }
+  }
+  if (args.cursor !== undefined && path.split(".").length > 2) {
+    const c = args.cursor;
+    if (!isObj(c) || Object.keys(c).length !== 1 || typeof c.id !== "string") {
+      throw new StoreScopeError(`${path}: a nested cursor may only name a row by id`);
+    }
+  }
+  checkFilter(args.where, `${path}.where`);
+  checkFilter(args.having, `${path}.having`);
+  checkOrderBy(args.orderBy, `${path}.orderBy`);
+}
+
 type Obj = Record<string, unknown>;
 
 function isObj(value: unknown): value is Obj {
@@ -226,8 +359,12 @@ function flattenUniqueWhere(where: unknown, ctx: Ctx): Obj {
   return flat;
 }
 
+/** Scoped writes use scalar foreign keys only: any relation key (store, nested create/connect...) is refused. */
 function assertNoStoreRelation(data: Obj, ctx: Ctx, place: string): void {
-  if ("store" in data) fail(ctx, `${place} must not write the store relation; storeId is set by the scope`);
+  const relations = SCOPED_RELATIONS[ctx.model as StoreScopedModel] ?? {};
+  for (const key of Object.keys(data)) {
+    if (key === "store" || key in relations) fail(ctx, `${place}.${key}: scoped writes must use scalar foreign keys, not relation writes`);
+  }
 }
 
 function scopeCreateRow(row: unknown, ctx: Ctx, place: string): Obj {
@@ -252,6 +389,24 @@ function checkUpdateData(data: unknown, ctx: Ctx, place: string): unknown {
 
 type QueryFn = (args: unknown, internalParams?: unknown) => Promise<unknown>;
 
+/**
+ * A pagination cursor may only name a row by `id` (nothing else: no filters, no other keys) and is
+ * rewritten to the `(storeId, id)` unique key, so a foreign id simply matches no anchor row.
+ */
+function scopeCursor(cursor: unknown, ctx: Ctx): Obj {
+  if (ctx.model === "ProductCategory") fail(ctx, "cursor pagination is not supported on this model");
+  if (!isObj(cursor)) fail(ctx, "cursor must be an object");
+  const keys = Object.keys(cursor);
+  let id: unknown;
+  if (keys.length === 1 && keys[0] === "id") id = cursor.id;
+  else if (keys.length === 1 && keys[0] === "storeId_id" && isObj(cursor.storeId_id)) {
+    assertOwnStoreId(cursor.storeId_id.storeId, ctx, "cursor.storeId_id");
+    id = cursor.storeId_id.id;
+  }
+  if (typeof id !== "string") fail(ctx, "cursor may only name a row by id");
+  return { storeId_id: { storeId: ctx.storeId, id } };
+}
+
 function scopeOperation(
   params: { model: string; operation: string; args: unknown; query: unknown },
   storeId: string,
@@ -259,7 +414,9 @@ function scopeOperation(
   const { model, operation } = params;
   const query = params.query as QueryFn;
   const ctx: Ctx = { storeId, model, operation };
-  const args: Obj = isObj(params.args) ? params.args : {};
+  const args: Obj = isObj(params.args) ? { ...params.args } : {};
+  assertScopedTraversal(model as StoreScopedModel, args, `${model}.${operation}`);
+  if (args.cursor !== undefined) args.cursor = scopeCursor(args.cursor, ctx);
 
   switch (operation) {
     case "findUnique":
