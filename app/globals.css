@@ -3,47 +3,62 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Matjari brand: "Souq, Pomegranate & Gold" (spec section 12.1). */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --radius: 0.75rem;
+  --background: #fbf8f5;
+  --foreground: #2a1a1d;
+  --card: #ffffff;
+  --card-foreground: #2a1a1d;
+  --popover: #ffffff;
+  --popover-foreground: #2a1a1d;
+  /* Pomegranate: brand surfaces, headers, secondary filled elements. */
+  --primary: #8e1f35;
+  --primary-hover: #6e1729;
+  --primary-foreground: #ffffff;
+  --secondary: #f4ece6;
+  --secondary-foreground: #2a1a1d;
+  --muted: #f4ece6;
+  --muted-foreground: #6a5a5d;
+  /* Gold: main actions and offers, always with dark text. */
+  --accent: #e9b44c;
+  --accent-foreground: #2a1a1d;
+  /* Active nav items and text links (pomegranate in light, gold in dark). */
+  --link: #8e1f35;
+  --border: #e9ded8;
+  /* Form-control outlines need 3:1 against the page, so they are darker than decorative borders. */
+  --input: #9a8a8d;
+  --ring: #8e1f35;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --badge: #fbefd6;
+  --badge-foreground: #7a5200;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: #170c0f;
+  --foreground: #f5ecee;
+  --card: #26151a;
+  --card-foreground: #f5ecee;
+  --popover: #26151a;
+  --popover-foreground: #f5ecee;
+  --primary: #8e1f35;
+  --primary-hover: #a8283f;
+  --primary-foreground: #ffffff;
+  --secondary: #332025;
+  --secondary-foreground: #f5ecee;
+  --muted: #2f1b21;
+  --muted-foreground: #bba7ac;
+  --accent: #e9b44c;
+  --accent-foreground: #2a1a1d;
+  --link: #e9b44c;
+  --border: #3d242b;
+  --input: #7a5f67;
+  --ring: #e9b44c;
+  --destructive: #f28b82;
+  --destructive-foreground: #2a1a1d;
+  --badge: #3a2e16;
+  --badge-foreground: #f0cb7e;
 }
 
 @theme inline {
@@ -54,6 +69,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -61,22 +77,37 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-link: var(--link);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-badge: var(--badge);
+  --color-badge-foreground: var(--badge-foreground);
+  /* Radii: buttons and inputs 12px (md), cards 18px (xl), chips fully rounded. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-readex), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }
