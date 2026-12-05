@@ -177,7 +177,8 @@
     "image_not_image": "This file isn't a supported image (JPG, PNG or WebP)",
     "image_too_small": "The image is too small",
     "storage_not_configured": "Image storage is not set up yet",
-    "storage_failed": "The image could not be saved; please try again"
+    "storage_failed": "The image could not be saved; please try again",
+    "image_invalid": "This image isn't valid; please upload it again"
   },
   "settings": {
     "title": "Store settings",

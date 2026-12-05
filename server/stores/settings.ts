@@ -6,8 +6,10 @@ import { unscopedDb } from "@/server/db/client";
 import { HEX_COLOR } from "@/server/lib/color";
 import { normalizePhone } from "@/server/lib/phone";
 import { normalizeMapUrl, normalizeSocialLink, SOCIAL_NETWORKS, type SocialNetwork } from "@/server/lib/social";
+import { deleteObject } from "@/server/storage/storage";
+import { isUploadedStoreImage } from "@/server/stores/images";
 
-export type SettingsErrorCode = "phone_invalid" | "link_invalid";
+export type SettingsErrorCode = "phone_invalid" | "link_invalid" | "image_invalid";
 
 export class SettingsError extends Error {
   constructor(
@@ -105,6 +107,15 @@ export async function updateStore(actorId: string, storeId: string, patch: Store
     }
     data.socialLinks = links;
   }
+  for (const [field, kind] of [["logoUrl", "logo"], ["coverUrl", "cover"]] as const) {
+    const value = data[field];
+    if (value === undefined) continue;
+    if (value === null || value.trim() === "") {
+      data[field] = null;
+    } else if (!(await isUploadedStoreImage(storeId, kind, value))) {
+      throw new SettingsError("image_invalid", field);
+    }
+  }
   if (data.services !== undefined) {
     data.services = data.services.map((s) => (s.en ? { ar: s.ar, en: s.en } : { ar: s.ar }));
   }
@@ -121,6 +132,13 @@ export async function updateStore(actorId: string, storeId: string, patch: Store
   if (Object.keys(after).length === 0) return;
 
   await unscopedDb.store.update({ where: { id: storeId }, data: after as Prisma.StoreUpdateInput });
+  // Replaced or removed photos are deleted from storage (best effort: the change is already saved).
+  for (const field of ["logoUrl", "coverUrl"] as const) {
+    const old = before[field];
+    if (field in after && typeof old === "string" && old.length > 0) {
+      await deleteObject(old).catch((error) => console.error("could not delete replaced image", error));
+    }
+  }
   await recordAudit({
     actorId,
     storeId,

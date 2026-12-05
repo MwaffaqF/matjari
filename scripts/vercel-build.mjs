@@ -19,10 +19,10 @@ export function vercelBuildSteps(env) {
  * @param {Record<string, string | undefined>} env
  */
 export function buildEnv(env) {
-  if (env.VERCEL_ENV === "production") return { ...env };
+  if (env.VERCEL_ENV !== "preview" && env.VERCEL_ENV !== "development") return { ...env };
   return {
     ...env,
-    DATABASE_URL: env.DATABASE_URL || "postgresql://preview:preview@invalid.localhost:5432/preview",
+    DATABASE_URL: env.DATABASE_URL || "postgresql://preview:preview@db.preview.invalid:5432/preview",
     ROOT_DOMAIN: env.ROOT_DOMAIN || (env.VERCEL_URL ?? "preview.invalid"),
     AUDIT_SALT: env.AUDIT_SALT || "preview-build-placeholder-salt",
     TRUSTED_PROXY_HOPS: env.TRUSTED_PROXY_HOPS || "1",

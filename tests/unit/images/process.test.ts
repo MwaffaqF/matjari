@@ -25,6 +25,11 @@ describe("processImage", () => {
     await expect(processImage(await jpeg(20, 20), "logo")).rejects.toMatchObject({ code: "too_small" });
   });
 
+  it("refuses images over 40 megapixels (decompression bombs)", async () => {
+    const huge = await sharp({ create: { width: 8000, height: 6000, channels: 3, background: "#000" } }).png({ compressionLevel: 9 }).toBuffer();
+    await expect(processImage(huge, "product")).rejects.toMatchObject({ code: "too_large" });
+  });
+
   it("strips EXIF metadata", async () => {
     const withExif = await sharp({ create: { width: 200, height: 200, channels: 3, background: "#000" } })
       .withExif({ IFD0: { Copyright: "secret-location" } })

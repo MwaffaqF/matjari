@@ -25,8 +25,8 @@ const envSchema = z
     BLOB_READ_WRITE_TOKEN: z.preprocess((value) => (value === "" ? undefined : value), z.string().optional()),
   })
   .superRefine((value, ctx) => {
-    if (value.NODE_ENV === "production" && value.STORAGE_DRIVER === "local") {
-      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "local storage is for development only" });
+    if (value.NODE_ENV === "production" && (value.STORAGE_DRIVER === "local" || value.STORAGE_DRIVER === "memory")) {
+      ctx.addIssue({ code: "custom", path: ["STORAGE_DRIVER"], message: "local and memory storage are not allowed in production" });
     }
     if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {
       ctx.addIssue({

@@ -50,7 +50,8 @@ describe("STORAGE_DRIVER", () => {
     expect(parseEnv({ ...base, NODE_ENV: "development" }).STORAGE_DRIVER).toBe("local");
     expect(parseEnv({ ...base, NODE_ENV: "production", TRUSTED_PROXY_HOPS: "1" }).STORAGE_DRIVER).toBe("vercel-blob");
   });
-  it("refuses local storage in production", () => {
+  it("refuses local and memory storage in production", () => {
     expect(() => parseEnv({ ...base, NODE_ENV: "production", TRUSTED_PROXY_HOPS: "1", STORAGE_DRIVER: "local" })).toThrow(/STORAGE_DRIVER/);
+    expect(() => parseEnv({ ...base, NODE_ENV: "production", TRUSTED_PROXY_HOPS: "1", STORAGE_DRIVER: "memory" })).toThrow(/STORAGE_DRIVER/);
   });
 });

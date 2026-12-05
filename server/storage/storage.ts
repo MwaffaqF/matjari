@@ -62,9 +62,11 @@ export async function putObject(key: string, body: Buffer, contentType: string):
 
 export async function deleteObject(url: string): Promise<void> {
   switch (env.STORAGE_DRIVER) {
-    case "memory":
-      memory.delete(url.replace(MEMORY_ORIGIN, ""));
+    case "memory": {
+      const key = url.startsWith(MEMORY_ORIGIN) ? url.slice(MEMORY_ORIGIN.length) : null;
+      if (key && KEY.test(key)) memory.delete(key);
       return;
+    }
     case "local": {
       const key = url.startsWith(LOCAL_UPLOAD_ROUTE) ? url.slice(LOCAL_UPLOAD_ROUTE.length) : null;
       if (key && KEY.test(key)) await rm(path.join(LOCAL_DIR, key), { force: true });
@@ -72,6 +74,15 @@ export async function deleteObject(url: string): Promise<void> {
     }
     case "vercel-blob": {
       if (!env.BLOB_READ_WRITE_TOKEN) throw new StorageError("storage_not_configured");
+      let parsed: URL;
+      try {
+        parsed = new URL(url);
+      } catch {
+        throw new Error("deleteObject: not a URL");
+      }
+      if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".public.blob.vercel-storage.com") || !KEY.test(parsed.pathname.slice(1))) {
+        throw new Error("deleteObject: not a platform image URL");
+      }
       try {
         await del(url, { token: env.BLOB_READ_WRITE_TOKEN });
       } catch (error) {
@@ -91,21 +102,7 @@ export async function readLocalObject(key: string): Promise<Buffer | null> {
   }
 }
 
-/**
- * True when `url` is an image this platform stored for `storeId`: our storage host (Vercel Blob
- * public host, the dev route or the test origin) and a path under `stores/{storeId}/`.
- */
-export function isStoreImageUrl(url: string, storeId: string): boolean {
-  const prefix = `stores/${storeId}/`;
-  if (url.startsWith(LOCAL_UPLOAD_ROUTE)) return env.STORAGE_DRIVER === "local" && KEY.test(url.slice(LOCAL_UPLOAD_ROUTE.length)) && url.slice(LOCAL_UPLOAD_ROUTE.length).startsWith(prefix);
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-  const key = parsed.pathname.replace(/^\//, "");
-  if (parsed.search || parsed.hash || !KEY.test(key) || !key.startsWith(prefix)) return false;
-  if (env.STORAGE_DRIVER === "memory") return parsed.origin + "/" === MEMORY_ORIGIN;
-  return parsed.protocol === "https:" && parsed.hostname.endsWith(".public.blob.vercel-storage.com");
+/** Test helper: whether the memory driver holds a key. */
+export function memoryHas(key: string): boolean {
+  return memory.has(key);
 }

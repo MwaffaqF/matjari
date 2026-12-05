@@ -19,12 +19,13 @@ describe("vercelBuildSteps", () => {
 });
 
 describe("buildEnv", () => {
-  it("leaves production untouched", () => {
+  it("leaves production and unknown builds untouched", () => {
     expect(buildEnv({ VERCEL_ENV: "production" })).toEqual({ VERCEL_ENV: "production" });
+    expect(buildEnv({})).toEqual({});
   });
   it("gives preview builds placeholders that can never reach the real database", () => {
     const env = buildEnv({ VERCEL_ENV: "preview", VERCEL_URL: "matjari-git-x.vercel.app" });
-    expect(env.DATABASE_URL).toContain("invalid.localhost");
+    expect(env.DATABASE_URL).toContain(".invalid");
     expect(env.ROOT_DOMAIN).toBe("matjari-git-x.vercel.app");
     expect(env.TRUSTED_PROXY_HOPS).toBe("1");
   });

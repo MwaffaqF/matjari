@@ -8,7 +8,6 @@ import { errorKeyFor } from "@/server/lib/error-keys";
 import { requestClientIp } from "@/server/lib/request-ip";
 import { SOCIAL_NETWORKS } from "@/server/lib/social";
 import { saveDeliveryMethod, type DeliveryMethodInput } from "@/server/stores/delivery";
-import { isStoreImageUrl } from "@/server/storage/storage";
 import { updateStore } from "@/server/stores/settings";
 
 const text = (formData: FormData, name: string) => {
@@ -21,17 +20,8 @@ async function ownerContext() {
   return { userId: user.id, storeId: store.id, ip: await requestClientIp() };
 }
 
-/** Empty → null; otherwise the URL must be an image this platform stored for this store. */
-function ownImage(value: string, storeId: string): string | null | false {
-  if (value.trim() === "") return null;
-  return isStoreImageUrl(value, storeId) ? value : false;
-}
-
 export async function saveIdentityAction(formData: FormData): Promise<FormState> {
   const { userId, storeId, ip } = await ownerContext();
-  const logoUrl = ownImage(text(formData, "logoUrl"), storeId);
-  const coverUrl = ownImage(text(formData, "coverUrl"), storeId);
-  if (logoUrl === false || coverUrl === false) return { error: "invalid_input" };
   try {
     await updateStore(
       userId,
@@ -43,8 +33,8 @@ export async function saveIdentityAction(formData: FormData): Promise<FormState>
         descriptionEn: text(formData, "descriptionEn"),
         primaryColor: text(formData, "primaryColor") || null,
         defaultLocale: text(formData, "defaultLocale") as "ar" | "en",
-        logoUrl,
-        coverUrl,
+        logoUrl: text(formData, "logoUrl") || null,
+        coverUrl: text(formData, "coverUrl") || null,
       },
       ip,
     );

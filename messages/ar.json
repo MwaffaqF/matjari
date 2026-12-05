@@ -177,7 +177,8 @@
     "image_not_image": "هذا الملف ليس صورة مدعومة (JPG أو PNG أو WebP)",
     "image_too_small": "الصورة صغيرة جداً",
     "storage_not_configured": "تخزين الصور غير مُعدّ بعد",
-    "storage_failed": "تعذّر حفظ الصورة، حاول مرة أخرى"
+    "storage_failed": "تعذّر حفظ الصورة، حاول مرة أخرى",
+    "image_invalid": "الصورة غير صالحة، ارفعها من جديد"
   },
   "settings": {
     "title": "إعدادات المتجر",

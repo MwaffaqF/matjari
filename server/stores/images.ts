@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { recordAudit } from "@/server/audit/audit";
 import { processImage, type ImageKind } from "@/server/images/process";
 import { checkRateLimit } from "@/server/lib/rate-limit";
+import { unscopedDb } from "@/server/db/client";
 import { putObject } from "@/server/storage/storage";
 
 export class UploadError extends Error {
@@ -33,4 +34,18 @@ export async function uploadStoreImage(
     ip: ip ?? undefined,
   });
   return { url };
+}
+
+/**
+ * True only for an image URL that uploadStoreImage stored for this store and kind: the exact URL is
+ * looked up in the store's audit trail, so foreign hosts, other stores' folders and hand-made URLs
+ * never pass, whatever they look like.
+ */
+export async function isUploadedStoreImage(storeId: string, kind: ImageKind, url: string): Promise<boolean> {
+  if (url.length === 0 || url.length > 500) return false;
+  const row = await unscopedDb.auditLog.findFirst({
+    where: { storeId, action: "store.image_uploaded", AND: [{ after: { path: ["url"], equals: url } }, { after: { path: ["kind"], equals: kind } }] },
+    select: { id: true },
+  });
+  return row !== null;
 }
