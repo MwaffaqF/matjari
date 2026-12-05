@@ -122,6 +122,11 @@ describe("seedAdminCredentials", () => {
     expect(seedAdminCredentials(example).password).toBe("change-me-please");
   });
 
+  it("refuses the example password in a Vercel build, where NODE_ENV may not be production yet", () => {
+    const example = { ...ok, SEED_ADMIN_PASSWORD: "change-me-please" };
+    expect(() => seedAdminCredentials({ ...example, VERCEL: "1" })).toThrow(/SEED_ADMIN_PASSWORD/);
+  });
+
   it("requires both variables", () => {
     expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_EMAIL: undefined })).toThrow(/SEED_ADMIN_EMAIL/);
     expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_PASSWORD: undefined })).toThrow(/SEED_ADMIN_PASSWORD/);

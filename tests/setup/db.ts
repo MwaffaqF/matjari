@@ -18,7 +18,8 @@ export async function resetTestDb(): Promise<void> {
     await client.end();
   }
   try {
-    execSync("npx prisma migrate deploy", { stdio: "pipe", env: { ...process.env, DATABASE_URL: url } });
+    // prisma.config.ts prefers DIRECT_URL for migrations, so pin it to the test database as well.
+    execSync("npx prisma migrate deploy", { stdio: "pipe", env: { ...process.env, DATABASE_URL: url, DIRECT_URL: url } });
   } catch (error) {
     const stderr = (error as { stderr?: Buffer }).stderr?.toString() ?? String(error);
     throw new Error(`Test database migrate failed:\n${stderr}`);

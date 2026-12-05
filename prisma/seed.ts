@@ -115,7 +115,8 @@ const MIN_ADMIN_PASSWORD = 8;
 /**
  * Reads and validates the seeded admin's credentials. The email is trimmed and lowercased
  * (login lowercases emails), the password must be at least 8 characters, and the .env.example
- * placeholder password is refused when NODE_ENV=production.
+ * placeholder password is refused when NODE_ENV=production or on Vercel (VERCEL=1, set during
+ * the build, where the seed runs before `next build` sets NODE_ENV).
  */
 export function seedAdminCredentials(source: Record<string, string | undefined>): { email: string; password: string } {
   const rawEmail = source.SEED_ADMIN_EMAIL;
@@ -130,7 +131,7 @@ export function seedAdminCredentials(source: Record<string, string | undefined>)
   if (password.length < MIN_ADMIN_PASSWORD) {
     throw new Error(`SEED_ADMIN_PASSWORD must be at least ${MIN_ADMIN_PASSWORD} characters`);
   }
-  if (source.NODE_ENV === "production" && password === EXAMPLE_ADMIN_PASSWORD) {
+  if ((source.NODE_ENV === "production" || source.VERCEL === "1") && password === EXAMPLE_ADMIN_PASSWORD) {
     throw new Error("SEED_ADMIN_PASSWORD is still the .env.example value; set a real password in production");
   }
   return { email, password };
