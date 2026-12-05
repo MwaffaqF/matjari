@@ -25,7 +25,7 @@ export function SignupForm({ action, countries, defaultCountry }: Props) {
         <Input id="name" name="name" autoComplete="name" required maxLength={80} />
       </Field>
       <Field id="identifier" label={t("identifier")}>
-        <Input id="identifier" name="identifier" autoComplete="username" inputMode="email" dir="ltr" required className="text-start" />
+        <Input id="identifier" name="identifier" autoComplete="username" inputMode="text" dir="ltr" required className="text-start" />
       </Field>
       <Field id="password" label={t("password")} hint={t("passwordHint")}>
         <Input id="password" name="password" type="password" autoComplete="new-password" required aria-describedby="password-hint" />

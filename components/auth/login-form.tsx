@@ -15,7 +15,7 @@ export function LoginForm({ action, footer }: { action: (formData: FormData) => 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <Field id="identifier" label={t("identifier")}>
-        <Input id="identifier" name="identifier" autoComplete="username" inputMode="email" dir="ltr" required className="text-start" />
+        <Input id="identifier" name="identifier" autoComplete="username" inputMode="text" dir="ltr" required className="text-start" />
       </Field>
       <Field id="password" label={t("password")}>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
