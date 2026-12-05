@@ -2,7 +2,9 @@ import "server-only";
 import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
 import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
+import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery";
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
+import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
 
 export type { ErrorKey };
 
@@ -27,6 +29,17 @@ export const STORE_REQUEST_ERROR_KEYS: Record<StoreRequestErrorCode, ErrorKey> =
   not_owner: "not_owner",
 };
 
+export const SETTINGS_ERROR_KEYS: Record<SettingsErrorCode, ErrorKey> = {
+  phone_invalid: "phone_invalid",
+  link_invalid: "link_invalid",
+};
+
+export const DELIVERY_ERROR_KEYS: Record<DeliveryErrorCode, ErrorKey> = {
+  fee_invalid: "fee_invalid",
+  city_invalid: "city_invalid",
+  not_found: "not_found",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -34,6 +47,8 @@ export const STORE_REQUEST_ERROR_KEYS: Record<StoreRequestErrorCode, ErrorKey> =
 export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof AuthError) return AUTH_ERROR_KEYS[error.code];
   if (error instanceof StoreRequestError) return STORE_REQUEST_ERROR_KEYS[error.code];
+  if (error instanceof SettingsError) return SETTINGS_ERROR_KEYS[error.code];
+  if (error instanceof DeliveryError) return DELIVERY_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";
