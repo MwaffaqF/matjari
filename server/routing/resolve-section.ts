@@ -1,3 +1,5 @@
+import { PREVIEW_PREFIX } from "./url-builder";
+
 export type ResolvedSection =
   | { section: "admin" | "dashboard" | "marketing"; rewrite: string }
   | { section: "storefront"; slug: string; rewrite: string };
@@ -13,9 +15,10 @@ function join(prefix: string, pathname: string): string {
 function fromPathFallback(pathname: string): ResolvedSection | null {
   const [, first = "", second = ""] = pathname.split("/");
   const rest = pathname.slice(first.length + 1) || "/";
-  if (first === "_admin") return { section: "admin", rewrite: join("/a", rest) };
-  if (first === "_dashboard") return { section: "dashboard", rewrite: join("/d", rest) };
-  if (first === "_s" && second) {
+  const head = `/${first}`;
+  if (head === PREVIEW_PREFIX.admin) return { section: "admin", rewrite: join("/a", rest) };
+  if (head === PREVIEW_PREFIX.dashboard) return { section: "dashboard", rewrite: join("/d", rest) };
+  if (head === PREVIEW_PREFIX.storefront && second) {
     const slug = second.toLowerCase();
     const afterSlug = rest.slice(second.length + 1) || "/";
     return { section: "storefront", slug, rewrite: join(`/s/${slug}`, afterSlug) };
