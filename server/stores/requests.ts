@@ -81,7 +81,11 @@ function storeFields(input: ParsedInput, slug: string) {
   };
 }
 
-export async function submitStoreRequest(userId: string, rawInput: StoreRequestInput): Promise<Store> {
+export async function submitStoreRequest(
+  userId: string,
+  rawInput: StoreRequestInput,
+  ip?: string | null,
+): Promise<Store> {
   const input = storeRequestSchema.parse(rawInput);
   const slug = await validateRequest(input);
 
@@ -117,11 +121,17 @@ export async function submitStoreRequest(userId: string, rawInput: StoreRequestI
     targetType: "store",
     targetId: store.id,
     after: { slug: store.slug, status: store.status },
+    ip: ip ?? undefined,
   });
   return store;
 }
 
-export async function resubmitStoreRequest(userId: string, storeId: string, rawInput: StoreRequestInput): Promise<Store> {
+export async function resubmitStoreRequest(
+  userId: string,
+  storeId: string,
+  rawInput: StoreRequestInput,
+  ip?: string | null,
+): Promise<Store> {
   const input = storeRequestSchema.parse(rawInput);
   const member = await unscopedDb.storeMember.findUnique({ where: { userId_storeId: { userId, storeId } } });
   if (!member || member.role !== "owner") throw new StoreRequestError("not_owner");
@@ -151,6 +161,7 @@ export async function resubmitStoreRequest(userId: string, storeId: string, rawI
     targetId: storeId,
     before: { status: "rejected" },
     after: { slug: store.slug, status: store.status },
+    ip: ip ?? undefined,
   });
   return store;
 }
@@ -160,7 +171,7 @@ async function requirePlatformAdmin(userId: string): Promise<void> {
   if (!user || user.platformRole !== "admin" || user.deactivatedAt) throw new AuthError("forbidden");
 }
 
-export async function approveStoreRequest(adminId: string, storeId: string): Promise<Store> {
+export async function approveStoreRequest(adminId: string, storeId: string, ip?: string | null): Promise<Store> {
   await requirePlatformAdmin(adminId);
   const { count } = await unscopedDb.store.updateMany({
     where: { id: storeId, status: "pending" },
@@ -176,11 +187,17 @@ export async function approveStoreRequest(adminId: string, storeId: string): Pro
     targetId: storeId,
     before: { status: "pending" },
     after: { status: "active" },
+    ip: ip ?? undefined,
   });
   return store;
 }
 
-export async function rejectStoreRequest(adminId: string, storeId: string, reason: string): Promise<Store> {
+export async function rejectStoreRequest(
+  adminId: string,
+  storeId: string,
+  reason: string,
+  ip?: string | null,
+): Promise<Store> {
   await requirePlatformAdmin(adminId);
   const rejectionReason = rejectionReasonSchema.parse(reason);
   const { count } = await unscopedDb.store.updateMany({
@@ -197,6 +214,7 @@ export async function rejectStoreRequest(adminId: string, storeId: string, reaso
     targetId: storeId,
     before: { status: "pending" },
     after: { status: "rejected", rejectionReason },
+    ip: ip ?? undefined,
   });
   return store;
 }

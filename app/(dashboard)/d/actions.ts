@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/lib/form-state";
@@ -10,9 +9,10 @@ import { createSession } from "@/server/auth/session";
 import { setSessionCookie } from "@/server/auth/session-cookie";
 import { assertSignupRateLimit, registerOwner } from "@/server/auth/signup";
 import { env } from "@/server/env";
-import { clientIpFromForwardedFor, hashClientIp } from "@/server/lib/client-ip";
+import { hashClientIp } from "@/server/lib/client-ip";
 import { errorKeyFor } from "@/server/lib/error-keys";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
+import { requestClientIp } from "@/server/lib/request-ip";
 import { listCountriesWithCurrencies } from "@/server/reference/reference";
 import { getOwnedStore } from "@/server/stores/owner";
 import { resubmitStoreRequest, submitStoreRequest } from "@/server/stores/requests";
@@ -42,7 +42,7 @@ export async function signupAction(formData: FormData): Promise<FormState> {
   if (!countries.some((c) => c.isoCode === parsed.data.countryIso)) return { error: "country_invalid" };
 
   try {
-    const ip = clientIpFromForwardedFor((await headers()).get("x-forwarded-for"), env.TRUSTED_PROXY_HOPS);
+    const ip = await requestClientIp();
     assertSignupRateLimit(ip === null ? null : hashClientIp(ip, env.AUDIT_SALT));
     const user = await registerOwner(parsed.data);
     const { token, expiresAt } = await createSession(user.id);
@@ -90,9 +90,10 @@ export async function submitStoreRequestAction(formData: FormData): Promise<Form
     requestNote: text(formData, "requestNote"),
   };
   try {
+    const ip = await requestClientIp();
     const own = await getOwnedStore(user.id);
-    if (own?.status === "rejected") await resubmitStoreRequest(user.id, own.id, input);
-    else await submitStoreRequest(user.id, input);
+    if (own?.status === "rejected") await resubmitStoreRequest(user.id, own.id, input, ip);
+    else await submitStoreRequest(user.id, input, ip);
   } catch (error) {
     return { error: errorKeyFor(error) };
   }

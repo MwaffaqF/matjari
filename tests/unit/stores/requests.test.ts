@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { unscopedDb } from "@/server/db/client";
 import {
@@ -154,6 +155,21 @@ describe("review transitions", () => {
     expect(logs.every((l) => l.storeId === s.id && l.targetType === "store")).toBe(true);
     expect(logs[0].actorId).toBe(ownerId);
     expect(logs[1].actorId).toBe(adminId);
+  });
+
+  it("records the client IP hash on every status change when given, and null otherwise", async () => {
+    const hash = (ip: string) => createHash("sha256").update(ip + process.env.AUDIT_SALT).digest("hex");
+    const s = await submitStoreRequest(ownerId, input(), "203.0.113.1");
+    await rejectStoreRequest(adminId, s.id, "no", "203.0.113.2");
+    await resubmitStoreRequest(ownerId, s.id, input(), "203.0.113.3");
+    await approveStoreRequest(adminId, s.id, "203.0.113.4");
+    const logs = await unscopedDb.auditLog.findMany({ where: { targetId: s.id }, orderBy: { createdAt: "asc" } });
+    expect(logs.map((l) => l.ipHash)).toEqual([
+      hash("203.0.113.1"), hash("203.0.113.2"), hash("203.0.113.3"), hash("203.0.113.4"),
+    ]);
+    const plain = await submitStoreRequest(otherId, input({ slug: "plain-shop" }), null);
+    const log = await unscopedDb.auditLog.findFirstOrThrow({ where: { targetId: plain.id } });
+    expect(log.ipHash).toBeNull();
   });
 
   it("rejects with a stored reason and requires one", async () => {

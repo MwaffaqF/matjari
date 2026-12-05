@@ -9,6 +9,7 @@ import { login } from "@/server/auth/login";
 import { setSessionCookie } from "@/server/auth/session-cookie";
 import { errorKeyFor } from "@/server/lib/error-keys";
 import { DEFAULT_COUNTRY_ISO } from "@/server/lib/phone";
+import { requestClientIp } from "@/server/lib/request-ip";
 import { approveStoreRequest, rejectStoreRequest } from "@/server/stores/requests";
 
 const loginSchema = z.object({
@@ -38,7 +39,7 @@ export async function approveRequestAction(storeId: string): Promise<FormState> 
   const id = idSchema.safeParse(storeId);
   if (!id.success) return { error: "invalid_input" };
   try {
-    await approveStoreRequest(admin.id, id.data);
+    await approveStoreRequest(admin.id, id.data, await requestClientIp());
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
@@ -55,7 +56,7 @@ export async function rejectRequestAction(storeId: string, formData: FormData): 
   const reason = reasonSchema.safeParse(formData.get("reason"));
   if (!reason.success) return { error: "reason_required" };
   try {
-    await rejectStoreRequest(admin.id, id.data, reason.data);
+    await rejectStoreRequest(admin.id, id.data, reason.data, await requestClientIp());
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
