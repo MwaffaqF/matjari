@@ -38,7 +38,12 @@ test("owner requests a store, admin approves, owner reaches the dashboard", asyn
   await admin.getByLabel("رقم الهاتف أو البريد الإلكتروني").fill(process.env.SEED_ADMIN_EMAIL!);
   await admin.getByLabel("كلمة المرور").fill(process.env.SEED_ADMIN_PASSWORD!);
   await admin.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await expect(admin).not.toHaveURL(/\/login$/);
+  // The seeded admin must replace the seeded password at first login.
+  await expect(admin).toHaveURL(/\/change-password$/);
+  await admin.getByLabel("كلمة المرور الحالية").fill(process.env.SEED_ADMIN_PASSWORD!);
+  await admin.getByLabel("كلمة المرور الجديدة").fill("admin-new-secret");
+  await admin.getByRole("button", { name: "تغيير كلمة المرور" }).click();
+  await expect(admin.getByTestId("pending-count")).toBeVisible();
   await admin.goto("http://admin.matjari.localhost:3000/requests");
   await admin.getByRole("row", { name: /أحذية علي/ }).getByRole("button", { name: "قبول" }).click();
   // Other tests may leave pending requests behind, so check this row only.

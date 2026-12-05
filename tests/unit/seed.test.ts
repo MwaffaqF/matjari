@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { seed } from "@/prisma/seed";
+import { seed, seedAdminCredentials } from "@/prisma/seed";
 import { unscopedDb } from "@/server/db/client";
 import { truncateAll } from "../setup/db";
 
@@ -68,5 +68,62 @@ describe("seed", () => {
     } finally {
       process.env.SEED_ADMIN_EMAIL = saved;
     }
+  });
+
+  it("creates the admin with a forced first-login password change", async () => {
+    await seed(unscopedDb);
+    const admin = await unscopedDb.user.findFirstOrThrow({ where: { platformRole: "admin" } });
+    expect(admin.mustChangePassword).toBe(true);
+  });
+
+  it("stores the admin email lowercased so login finds it", async () => {
+    const saved = process.env.SEED_ADMIN_EMAIL;
+    process.env.SEED_ADMIN_EMAIL = "  Admin@Matjari.LOCALHOST ";
+    try {
+      await seed(unscopedDb);
+    } finally {
+      process.env.SEED_ADMIN_EMAIL = saved;
+    }
+    const admin = await unscopedDb.user.findFirstOrThrow({ where: { platformRole: "admin" } });
+    expect(admin.email).toBe("admin@matjari.localhost");
+  });
+
+  it("keeps an existing admin's password on re-seed", async () => {
+    await seed(unscopedDb);
+    const first = await unscopedDb.user.findFirstOrThrow({ where: { platformRole: "admin" } });
+    await seed(unscopedDb);
+    const second = await unscopedDb.user.findFirstOrThrow({ where: { platformRole: "admin" } });
+    expect(second.passwordHash).toBe(first.passwordHash);
+  });
+});
+
+describe("seedAdminCredentials", () => {
+  const ok = { SEED_ADMIN_EMAIL: "admin@example.test", SEED_ADMIN_PASSWORD: "long-enough", NODE_ENV: "test" };
+
+  it("lowercases and trims the email", () => {
+    expect(seedAdminCredentials({ ...ok, SEED_ADMIN_EMAIL: " Admin@Example.TEST " })).toEqual({
+      email: "admin@example.test",
+      password: "long-enough",
+    });
+  });
+
+  it("rejects an invalid email", () => {
+    expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_EMAIL: "not-an-email" })).toThrow(/SEED_ADMIN_EMAIL/);
+  });
+
+  it("requires a password of at least 8 characters", () => {
+    expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_PASSWORD: "1234567" })).toThrow(/SEED_ADMIN_PASSWORD/);
+    expect(seedAdminCredentials({ ...ok, SEED_ADMIN_PASSWORD: "12345678" }).password).toBe("12345678");
+  });
+
+  it("refuses the example password in production only", () => {
+    const example = { ...ok, SEED_ADMIN_PASSWORD: "change-me-please" };
+    expect(() => seedAdminCredentials({ ...example, NODE_ENV: "production" })).toThrow(/SEED_ADMIN_PASSWORD/);
+    expect(seedAdminCredentials(example).password).toBe("change-me-please");
+  });
+
+  it("requires both variables", () => {
+    expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_EMAIL: undefined })).toThrow(/SEED_ADMIN_EMAIL/);
+    expect(() => seedAdminCredentials({ ...ok, SEED_ADMIN_PASSWORD: undefined })).toThrow(/SEED_ADMIN_PASSWORD/);
   });
 });

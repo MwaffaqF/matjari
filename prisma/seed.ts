@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { z } from "zod";
 import { PrismaClient, type AttributeKind } from "@/generated/prisma/client";
 import { hashPassword } from "@/server/auth/password";
 
@@ -107,12 +108,36 @@ const PRODUCT_TYPES: { key: string; nameAr: string; nameEn: string; attributes: 
   { key: "general", nameAr: "عام", nameEn: "General", attributes: [] },
 ];
 
-export async function seed(db: Db): Promise<void> {
-  const adminEmail = process.env.SEED_ADMIN_EMAIL;
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
-  if (!adminEmail || !adminPassword) {
+/** The placeholder shipped in .env.example; refused in production. */
+const EXAMPLE_ADMIN_PASSWORD = "change-me-please";
+const MIN_ADMIN_PASSWORD = 8;
+
+/**
+ * Reads and validates the seeded admin's credentials. The email is trimmed and lowercased
+ * (login lowercases emails), the password must be at least 8 characters, and the .env.example
+ * placeholder password is refused when NODE_ENV=production.
+ */
+export function seedAdminCredentials(source: Record<string, string | undefined>): { email: string; password: string } {
+  const rawEmail = source.SEED_ADMIN_EMAIL;
+  const password = source.SEED_ADMIN_PASSWORD;
+  if (!rawEmail || !password) {
     throw new Error("Seeding requires SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD to be set (see .env.example)");
   }
+  const email = rawEmail.trim().toLowerCase();
+  if (!z.email().safeParse(email).success) {
+    throw new Error("SEED_ADMIN_EMAIL must be a valid email address");
+  }
+  if (password.length < MIN_ADMIN_PASSWORD) {
+    throw new Error(`SEED_ADMIN_PASSWORD must be at least ${MIN_ADMIN_PASSWORD} characters`);
+  }
+  if (source.NODE_ENV === "production" && password === EXAMPLE_ADMIN_PASSWORD) {
+    throw new Error("SEED_ADMIN_PASSWORD is still the .env.example value; set a real password in production");
+  }
+  return { email, password };
+}
+
+export async function seed(db: Db): Promise<void> {
+  const { email: adminEmail, password: adminPassword } = seedAdminCredentials(process.env);
 
   const syp = await db.currency.upsert({
     where: { code: "SYP" },
@@ -187,10 +212,12 @@ export async function seed(db: Db): Promise<void> {
     }
   }
 
+  // The admin must change the seeded password at first login. Re-seeding an existing admin keeps
+  // their current password (and mustChangePassword state) on purpose: it only re-asserts the role.
   const passwordHash = await hashPassword(adminPassword);
   await db.user.upsert({
     where: { email: adminEmail },
-    create: { name: "Admin", email: adminEmail, passwordHash, platformRole: "admin" },
+    create: { name: "Admin", email: adminEmail, passwordHash, platformRole: "admin", mustChangePassword: true },
     update: { platformRole: "admin" },
   });
 
