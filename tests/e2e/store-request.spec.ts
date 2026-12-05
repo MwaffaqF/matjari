@@ -41,7 +41,8 @@ test("owner requests a store, admin approves, owner reaches the dashboard", asyn
   await expect(admin).not.toHaveURL(/\/login$/);
   await admin.goto("http://admin.matjari.localhost:3000/requests");
   await admin.getByRole("row", { name: /أحذية علي/ }).getByRole("button", { name: "قبول" }).click();
-  await expect(admin.getByText("لا توجد طلبات معلقة")).toBeVisible();
+  // Other tests may leave pending requests behind, so check this row only.
+  await expect(admin.getByRole("row", { name: /أحذية علي/ })).toHaveCount(0);
 
   await owner.goto("http://my.matjari.localhost:3000/");
   await expect(owner.getByRole("navigation", { name: "القائمة الرئيسية" })).toBeVisible();
