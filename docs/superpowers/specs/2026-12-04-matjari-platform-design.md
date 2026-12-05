@@ -278,6 +278,22 @@ Every new store needs admin approval before the owner can access it (decided by 
 - Fonts: one Arabic-friendly font family that also covers Latin (e.g. IBM Plex Sans Arabic, or Tajawal or Cairo), loaded through `next/font`.
 - Themes: light, dark, and follow-system, on all three sections. The storefront applies the store's brand colors in both themes; brand colors are automatically adjusted for contrast in dark mode so text stays readable (WCAG AA).
 
+### 12.1 Matjari brand (decided by the owner, 2026-12-05)
+
+Direction "Souq, Pomegranate & Gold": warm and friendly, soft rounded shapes, generous spacing. Applies to Matjari's own screens (marketing, signup, owner dashboard, platform admin, "Powered by Matjari"). Each storefront uses the store's own colours, logo and cover on a neutral base that shares Matjari's layout, type and shapes.
+
+| Token | Light | Dark |
+|---|---|---|
+| Primary (pomegranate) | #8E1F35 (hover #6E1729), white text | #8E1F35 cards; gold #E9B44C for active nav and links |
+| Accent (gold, offers and main actions) | #E9B44C with dark text #2A1A1D | same |
+| Background | #FBF8F5 | #170C0F |
+| Surface (cards) | #FFFFFF | #26151A |
+| Border | #E9DED8 | #3D242B |
+| Text / muted text | #2A1A1D / #6A5A5D | #F5ECEE / #BBA7AC |
+| Status badge | #FBEFD6 / #7A5200 | #3A2E16 / #F0CB7E |
+
+Type: Readex Pro (headings) + IBM Plex Sans Arabic (body), both covering Arabic and Latin. Radii: cards 16–18 px, buttons and inputs 12 px, chips fully rounded. Brand name is written "Matjari" in both languages. The logo is a placeholder (shop-front mark) until a real one is made. Mockups: the "Matjari — visual directions" design canvas.
+
 ## 13. Notifications
 
 - First version: new orders appear in the dashboard with a badge and an in-browser sound/notification while the dashboard is open; owners can enable web push notifications on their phone (supported by modern mobile browsers when the dashboard is added to the home screen as a PWA).
