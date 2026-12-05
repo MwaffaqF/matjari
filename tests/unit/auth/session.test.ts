@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { unscopedDb } from "@/server/db/client";
 import {
   SESSION_COOKIE,
@@ -19,6 +19,10 @@ async function makeUser(tag: string) {
 
 beforeEach(async () => {
   await truncateAll();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("sessions", () => {
@@ -79,6 +83,27 @@ describe("sessions", () => {
     const stored = await unscopedDb.session.findUniqueOrThrow({ where: { id } });
     expect(stored.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * DAY);
     expect(extended?.session.expiresAt.getTime()).toBe(stored.expiresAt.getTime());
+  });
+
+  it("extends with updateMany and returns null when the session is deleted concurrently", async () => {
+    const user = await makeUser("a");
+    const { token } = await createSession(user.id);
+    const id = createHash("sha256").update(token).digest("hex");
+    await unscopedDb.session.update({ where: { id }, data: { expiresAt: new Date(Date.now() + 14 * DAY) } });
+
+    // The session row disappears between the lookup and the extension write (e.g. a logout).
+    const findUnique = unscopedDb.session.findUnique.bind(unscopedDb.session);
+    vi.spyOn(unscopedDb.session, "findUnique").mockImplementationOnce((async (args: Parameters<typeof findUnique>[0]) => {
+      const found = await findUnique(args);
+      await unscopedDb.session.deleteMany({ where: { id } });
+      return found;
+    }) as unknown as typeof unscopedDb.session.findUnique);
+    const update = vi.spyOn(unscopedDb.session, "update");
+    const updateMany = vi.spyOn(unscopedDb.session, "updateMany");
+
+    await expect(validateSessionToken(token)).resolves.toBeNull();
+    expect(update).not.toHaveBeenCalled();
+    expect(updateMany).toHaveBeenCalledTimes(1);
   });
 
   it("invalidateSession and invalidateUserSessions delete sessions", async () => {

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isInternalPath, requestHost, resolveSection } from "@/server/routing/resolve-section";
+import { SESSION_COOKIE, sessionCookieRefresh } from "@/server/auth/session-cookie-policy";
 import { env } from "@/server/env";
 
 export function proxy(request: NextRequest) {
@@ -12,7 +13,16 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = rewrite;
   url.search = search;
-  return NextResponse.rewrite(url);
+  const response = NextResponse.rewrite(url);
+  // Keep the browser cookie in step with the server-side sliding session (DB is the source of truth).
+  const refresh = sessionCookieRefresh({
+    method: request.method,
+    token: request.cookies.get(SESSION_COOKIE)?.value,
+    now: Date.now(),
+    secure: env.NODE_ENV === "production",
+  });
+  if (refresh) response.cookies.set(refresh.name, refresh.value, refresh.options);
+  return response;
 }
 
 export const config = {

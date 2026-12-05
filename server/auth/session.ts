@@ -3,15 +3,14 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Session, User } from "@/generated/prisma/client";
 import { unscopedDb } from "@/server/db/client";
 import { env } from "@/server/env";
+import { SESSION_TOKEN_PATTERN, SESSION_TTL_MS, buildSessionCookieOptions } from "./session-cookie-policy";
 
-export const SESSION_COOKIE = "matjari_session";
+export { SESSION_COOKIE } from "./session-cookie-policy";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SESSION_TTL_MS = 30 * DAY_MS;
 const RENEW_BELOW_MS = 15 * DAY_MS;
 
 const BASE32 = "abcdefghijklmnopqrstuvwxyz234567";
-const TOKEN_PATTERN = /^[a-z2-7]{52}$/;
 
 /** RFC 4648 base32, lowercase, no padding. */
 function encodeBase32(bytes: Uint8Array): string {
@@ -44,11 +43,12 @@ export async function createSession(userId: string): Promise<{ token: string; ex
 
 /**
  * Returns the session and user for a token, or null if the token is malformed, unknown,
- * expired, or its user is deactivated. Sessions with less than 15 days left are extended to 30.
+ * expired, or its user is deactivated. Sessions with less than 15 days left are extended to 30
+ * (updateMany, so a session deleted concurrently, e.g. by a logout, yields null instead of P2025).
  * The lookup is by the token's hash, so no secret is compared in user-controlled time.
  */
 export async function validateSessionToken(token: string): Promise<{ session: Session; user: User } | null> {
-  if (typeof token !== "string" || !TOKEN_PATTERN.test(token)) return null;
+  if (typeof token !== "string" || !SESSION_TOKEN_PATTERN.test(token)) return null;
   const found = await unscopedDb.session.findUnique({ where: { id: hashToken(token) }, include: { user: true } });
   if (!found) return null;
   const { user, ...session } = found;
@@ -60,8 +60,9 @@ export async function validateSessionToken(token: string): Promise<{ session: Se
   if (user.deactivatedAt) return null;
   if (session.expiresAt.getTime() - now < RENEW_BELOW_MS) {
     const expiresAt = new Date(now + SESSION_TTL_MS);
-    const updated = await unscopedDb.session.update({ where: { id: session.id }, data: { expiresAt } });
-    return { session: updated, user };
+    const { count } = await unscopedDb.session.updateMany({ where: { id: session.id }, data: { expiresAt } });
+    if (count === 0) return null;
+    return { session: { ...session, expiresAt }, user };
   }
   return { session, user };
 }
@@ -76,11 +77,5 @@ export async function invalidateUserSessions(userId: string): Promise<void> {
 
 /** Host-only cookie options (no `domain`), so a session never leaks to another section's host. */
 export function sessionCookieOptions(expiresAt: Date) {
-  return {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: env.NODE_ENV === "production",
-    path: "/",
-    expires: expiresAt,
-  };
+  return buildSessionCookieOptions(expiresAt, env.NODE_ENV === "production");
 }
