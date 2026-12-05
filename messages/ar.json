@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "متجري",
+    "appName": "Matjari",
     "language": "اللغة",
     "switchLanguageTo": "English",
     "theme": "المظهر",
@@ -8,7 +8,7 @@
     "themeDark": "داكن",
     "themeSystem": "النظام",
     "logout": "تسجيل الخروج",
-    "backToSite": "العودة إلى متجري",
+    "backToSite": "العودة إلى Matjari",
     "whatsapp": "واتساب"
   },
   "marketing": {
