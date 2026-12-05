@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS, isActive } from "./nav-items";
 
@@ -11,8 +12,9 @@ export function SideNav({ storeName }: { storeName: string }) {
   const t = useTranslations("dashboard");
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-e p-4 lg:flex">
-      <div className="truncate px-3 text-lg font-bold">{storeName}</div>
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-e bg-card p-4 lg:flex">
+      <Wordmark className="px-3" />
+      <div className="truncate px-3 font-heading text-sm font-medium text-muted-foreground">{storeName}</div>
       <nav aria-label={t("navLabel")}>
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
@@ -23,8 +25,8 @@ export function SideNav({ storeName }: { storeName: string }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm",
-                    active ? "bg-accent font-bold text-accent-foreground" : "text-muted-foreground hover:bg-accent/60",
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm",
+                    active ? "bg-primary/10 font-bold text-link dark:bg-accent/15" : "text-muted-foreground hover:bg-muted",
                   )}
                 >
                   <Icon aria-hidden className="size-5" />

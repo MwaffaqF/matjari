@@ -57,7 +57,7 @@ export default async function RequestsPage() {
       {!isAdmin ? <p className="text-sm text-muted-foreground">{t("readOnly")}</p> : null}
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-8 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed bg-card p-8 text-center">
           <Inbox aria-hidden className="size-8 text-muted-foreground" />
           <p className="text-lg font-medium">{t("empty")}</p>
         </div>
@@ -67,7 +67,7 @@ export default async function RequestsPage() {
           <div role="table" aria-label={t("requests")} className="flex flex-col gap-3 md:hidden">
             <div role="rowgroup" className="flex flex-col gap-3">
               {rows.map((row) => (
-                <div role="row" key={row.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
+                <div role="row" key={row.id} className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm dark:shadow-none">
                   <div role="cell" className="flex flex-col">
                     <span className="text-lg font-bold">{row.storeName}</span>
                     {row.storeNameAlt ? <span className="text-sm text-muted-foreground">{row.storeNameAlt}</span> : null}

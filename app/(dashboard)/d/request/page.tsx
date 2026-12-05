@@ -41,7 +41,7 @@ export default async function RequestPage() {
     <p className="flex items-center gap-2 text-sm">
       <MessageCircle aria-hidden className="size-4" />
       <span className="text-muted-foreground">{t("supportPrompt")}</span>
-      <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+      <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline underline-offset-4">
         {t("supportLink")}
       </a>
     </p>

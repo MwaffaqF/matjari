@@ -8,7 +8,7 @@ export async function ForgotPassword() {
     <p className="text-center text-sm text-muted-foreground">
       {t("forgotPassword")}{" "}
       {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="font-medium text-link underline underline-offset-4">
           {t("contactWhatsapp")}
         </a>
       ) : (

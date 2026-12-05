@@ -43,7 +43,7 @@ export function SignupForm({ action, countries, defaultCountry }: Props) {
       <SubmitButton pending={pending}>{t("signupSubmit")}</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         {t("haveAccount")}{" "}
-        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+        <Link href="/login" className="font-medium text-link underline underline-offset-4">
           {t("loginLink")}
         </Link>
       </p>

@@ -24,7 +24,7 @@ export default async function LoginPage() {
               <ForgotPassword />
               <p className="text-center text-sm text-muted-foreground">
                 {t("noAccount")}{" "}
-                <Link href="/signup" className="font-medium text-foreground underline underline-offset-4">
+                <Link href="/signup" className="font-medium text-link underline underline-offset-4">
                   {t("signupLink")}
                 </Link>
               </p>

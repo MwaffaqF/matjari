@@ -13,7 +13,7 @@ export default async function AdminOverview() {
       <h1 className="text-2xl font-bold">{t("overview")}</h1>
       <Card className="max-w-sm">
         <span className="text-sm text-muted-foreground">{t("pendingCount")}</span>
-        <span data-testid="pending-count" className="text-4xl font-bold tabular-nums">
+        <span data-testid="pending-count" className="font-heading text-4xl font-bold tabular-nums">
           {pendingCount}
         </span>
         <Link href="/requests" className={buttonVariants({ variant: "outline" })}>

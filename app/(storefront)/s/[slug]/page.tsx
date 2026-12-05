@@ -2,6 +2,7 @@ import { CloudOff, Hammer } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { LogoMark } from "@/components/brand/logo-mark";
 import { PageHeader } from "@/components/page-header";
 import { StatusScreen } from "@/components/storefront/status-screen";
 import { hasFeature } from "@/server/features/features";
@@ -40,7 +41,7 @@ export default async function StorefrontPage({ params }: PageProps<"/s/[slug]">)
         <div className="flex items-center gap-2">
           <span
             aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-lg font-bold text-background"
           >
             {Array.from(name)[0]}
           </span>
@@ -51,7 +52,10 @@ export default async function StorefrontPage({ params }: PageProps<"/s/[slug]">)
         <p className="text-muted-foreground">{t("noProducts")}</p>
       </main>
       {showBranding ? (
-        <footer className="border-t px-4 py-4 text-center text-sm text-muted-foreground">{t("poweredBy")}</footer>
+        <footer className="flex items-center justify-center gap-2 border-t bg-card px-4 py-4 text-sm text-muted-foreground">
+          <LogoMark className="size-5" />
+          <span>{t("poweredBy")}</span>
+        </footer>
       ) : null}
     </div>
   );

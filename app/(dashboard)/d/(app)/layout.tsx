@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getLocale } from "next-intl/server";
+import { Wordmark } from "@/components/brand/wordmark";
 import { BottomNav } from "@/components/dashboard/bottom-nav";
 import { SideNav } from "@/components/dashboard/side-nav";
 import { PageHeader } from "@/components/page-header";
@@ -15,7 +16,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       <SideNav storeName={storeName} />
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader>
-          <span className="lg:invisible">{storeName}</span>
+          <Wordmark className="lg:invisible" />
         </PageHeader>
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-24 lg:pb-6">{children}</main>
       </div>

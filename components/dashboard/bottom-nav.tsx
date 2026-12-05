@@ -13,7 +13,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("navLabel")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto flex max-w-md">
         {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
@@ -24,11 +24,13 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs",
-                  active ? "font-bold text-foreground" : "text-muted-foreground",
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs",
+                  active ? "font-bold text-link" : "text-muted-foreground",
                 )}
               >
-                <Icon aria-hidden className="size-5" />
+                <span className={cn("rounded-full px-4 py-1", active && "bg-primary/10 dark:bg-accent/15")}>
+                  <Icon aria-hidden className="size-5" />
+                </span>
                 {t(key)}
               </Link>
             </li>
