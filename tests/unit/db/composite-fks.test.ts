@@ -63,7 +63,43 @@ describe("database refuses links between two stores' rows", () => {
     await expect(unscopedDb.offer.create({ data: { ...base, type: "percentage", percentOff: 10, amountOffMinor: 500 } })).rejects.toThrow();
     await expect(unscopedDb.offer.create({ data: { ...base, type: "percentage", percentOff: 150 } })).rejects.toThrow();
     await expect(unscopedDb.offer.create({ data: { ...base, type: "fixed_amount", percentOff: 10 } })).rejects.toThrow();
+    await expect(unscopedDb.offer.create({ data: { ...base, type: "percentage" } })).rejects.toThrow();
+    await expect(unscopedDb.offer.create({ data: { ...base, type: "fixed_amount" } })).rejects.toThrow();
     await expect(unscopedDb.offer.create({ data: { ...base, type: "fixed_amount", amountOffMinor: 500 } })).resolves.toBeTruthy();
+  });
+});
+
+describe("a row never changes store", () => {
+  it("storeId is immutable on parents and children", async () => {
+    const [a, b] = await makeStores(2);
+    const p = await makeProduct(a.id, { images: 1 });
+    await expect(unscopedDb.product.update({ where: { id: p.id }, data: { storeId: b.id } })).rejects.toThrow();
+    const img = await unscopedDb.productImage.findFirstOrThrow({ where: { productId: p.id } });
+    await expect(unscopedDb.productImage.update({ where: { id: img.id }, data: { storeId: b.id } })).rejects.toThrow();
+    const c = await makeCategory(a.id);
+    await expect(unscopedDb.category.update({ where: { id: c.id }, data: { storeId: b.id } })).rejects.toThrow();
+  });
+});
+
+describe("scopedDb writes", () => {
+  it("refuses nested relation writes (they could reach other stores)", async () => {
+    const [a, b] = await makeStores(2);
+    const parent = await makeCategory(a.id);
+    const child = await unscopedDb.category.create({ data: { storeId: a.id, nameAr: "فرعي", parentId: parent.id } });
+    await expect(
+      scopedDb(a.id).category.update({ where: { id: child.id }, data: { parent: { update: { store: { connect: { id: b.id } } } } } } as never),
+    ).rejects.toThrow(StoreScopeError);
+    const f = await scopedDb(a.id).storeFeature.create({ data: { featureKey: "offers" } });
+    await expect(
+      scopedDb(a.id).storeFeature.update({
+        where: { id: f.id },
+        data: { enabledBy: { update: { memberships: { create: { storeId: b.id, role: "owner" } } } } },
+      } as never),
+    ).rejects.toThrow(StoreScopeError);
+    await expect(
+      scopedDb(a.id).product.create({ data: { nameAr: "x", priceMinor: 1, productTypeId: "t", images: { create: [{ url: "u" }] } } } as never),
+    ).rejects.toThrow(StoreScopeError);
+    expect(await unscopedDb.storeMember.count({ where: { storeId: b.id, role: "owner" } })).toBe(1);
   });
 });
 
@@ -89,12 +125,31 @@ describe("scopedDb relation traversal", () => {
     expect(got!._count.images).toBe(2);
   });
 
-  it("refuses a pagination cursor from another store", async () => {
+  it("a cursor from another store anchors nothing; filters in a cursor are refused", async () => {
     const [a, b] = await makeStores(2);
     const pb = await makeProduct(b.id);
     const pa = await makeProduct(a.id);
-    await expect(scopedDb(a.id).product.findMany({ cursor: { id: pb.id }, take: 5 })).rejects.toThrow(StoreScopeError);
+    await expect(scopedDb(a.id).product.findMany({ cursor: { id: pb.id }, take: 5 })).resolves.toEqual([]);
     await expect(scopedDb(a.id).product.findMany({ cursor: { id: pa.id }, take: 5 })).resolves.toHaveLength(1);
+    await expect(
+      scopedDb(a.id).product.findMany({
+        cursor: { id: pa.id, AND: [{ productType: { is: { products: { some: { store: { slug: "x" } } } } } }] },
+        take: 1,
+      } as never),
+    ).rejects.toThrow(StoreScopeError);
+    await expect(
+      scopedDb(a.id).product.findMany({ include: { images: { cursor: { id: "x", AND: [{ url: "y" }] } as never } } }),
+    ).rejects.toThrow(StoreScopeError);
+  });
+
+  it("a cursor on a row created in the same transaction works", async () => {
+    const [a] = await makeStores(1);
+    const type = await unscopedDb.productType.findFirstOrThrow();
+    const rows = await scopedDb(a.id).$transaction(async (tx) => {
+      const p = await tx.product.create({ data: { nameAr: "جديد", priceMinor: 1, productTypeId: type.id } });
+      return tx.product.findMany({ cursor: { id: p.id }, take: 1 });
+    });
+    expect(rows).toHaveLength(1);
   });
 
   it("SCOPED_RELATIONS matches the schema's relation fields", () => {

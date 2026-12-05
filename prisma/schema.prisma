@@ -253,6 +253,7 @@ model StoreMember {
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@unique([userId, storeId])
+  @@unique([storeId, id])
   @@index([storeId])
 }
 
@@ -271,6 +272,7 @@ model StoreFeature {
   enabledBy User? @relation(fields: [enabledById], references: [id])
 
   @@unique([storeId, featureKey])
+  @@unique([storeId, id])
   @@index([storeId])
 }
 
@@ -373,8 +375,8 @@ model ProductCategory {
   createdAt  DateTime @default(now())
 
   store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product  Product  @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
-  category Category @relation(fields: [storeId, categoryId], references: [storeId, id], onDelete: Cascade)
+  product  Product  @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
+  category Category @relation(fields: [storeId, categoryId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
 
   @@id([productId, categoryId])
   @@index([storeId])
@@ -393,8 +395,9 @@ model ProductImage {
   updatedAt DateTime @updatedAt
 
   store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
+  product Product @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([productId])
 }
@@ -412,7 +415,7 @@ model ProductVariant {
   updatedAt       DateTime @updatedAt
 
   store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product    Product     @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade)
+  product    Product     @relation(fields: [storeId, productId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
   orderItems OrderItem[]
 
   @@unique([storeId, id])
@@ -458,10 +461,11 @@ model OfferTarget {
   updatedAt  DateTime @updatedAt
 
   store    Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  offer    Offer     @relation(fields: [storeId, offerId], references: [storeId, id], onDelete: Cascade)
+  offer    Offer     @relation(fields: [storeId, offerId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
   product  Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
   category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([offerId])
   @@index([categoryId])
@@ -496,10 +500,11 @@ model StoreCity {
   updatedAt        DateTime @updatedAt
 
   store          Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  deliveryMethod DeliveryMethod @relation(fields: [storeId, deliveryMethodId], references: [storeId, id], onDelete: Cascade)
+  deliveryMethod DeliveryMethod @relation(fields: [storeId, deliveryMethodId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
   city           City           @relation(fields: [cityId], references: [id])
 
   @@unique([deliveryMethodId, cityId])
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([cityId])
 }
@@ -527,7 +532,7 @@ model Order {
   updatedAt        DateTime    @updatedAt
 
   store          Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  deliveryMethod DeliveryMethod      @relation(fields: [storeId, deliveryMethodId], references: [storeId, id])
+  deliveryMethod DeliveryMethod      @relation(fields: [storeId, deliveryMethodId], references: [storeId, id], onUpdate: Restrict)
   city           City?               @relation(fields: [cityId], references: [id])
   currency       Currency            @relation(fields: [currencyId], references: [id])
   items          OrderItem[]
@@ -560,11 +565,12 @@ model OrderItem {
   updatedAt           DateTime @updatedAt
 
   store   Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order   Order           @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+  order   Order           @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
   offer   Offer?          @relation(fields: [offerId], references: [id], onDelete: SetNull)
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([orderId])
 }
@@ -581,9 +587,10 @@ model OrderStatusChange {
   updatedAt  DateTime     @updatedAt
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade)
+  order Order @relation(fields: [storeId, orderId], references: [storeId, id], onDelete: Cascade, onUpdate: Restrict)
   by    User? @relation(fields: [byUserId], references: [id], onDelete: SetNull)
 
+  @@unique([storeId, id])
   @@index([storeId])
   @@index([orderId])
 }

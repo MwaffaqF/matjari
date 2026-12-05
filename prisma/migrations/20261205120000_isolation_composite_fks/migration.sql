@@ -29,9 +29,11 @@ ALTER TABLE "_CategoryToProduct" DROP CONSTRAINT "_CategoryToProduct_A_fkey";
 ALTER TABLE "_CategoryToProduct" DROP CONSTRAINT "_CategoryToProduct_B_fkey";
 
 -- AlterTable
-ALTER TABLE "Offer" DROP COLUMN "value",
-ADD COLUMN     "amountOffMinor" INTEGER,
+ALTER TABLE "Offer" ADD COLUMN     "amountOffMinor" INTEGER,
 ADD COLUMN     "percentOff" INTEGER;
+UPDATE "Offer" SET "percentOff" = "value" WHERE "type" = 'percentage';
+UPDATE "Offer" SET "amountOffMinor" = "value" WHERE "type" = 'fixed_amount';
+ALTER TABLE "Offer" DROP COLUMN "value";
 
 -- CreateTable
 CREATE TABLE "ProductCategory" (
@@ -43,9 +45,16 @@ CREATE TABLE "ProductCategory" (
     CONSTRAINT "ProductCategory_pkey" PRIMARY KEY ("productId","categoryId")
 );
 
--- Keep existing product/category links (implicit table: A = Category.id, B = Product.id)
+-- Keep existing product/category links (implicit table: A = Category.id, B = Product.id). Cross-store
+-- pairs cannot exist through the app; fail loudly rather than drop them silently.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM "_CategoryToProduct" j JOIN "Product" p ON p.id = j."B" JOIN "Category" c ON c.id = j."A" WHERE c."storeId" <> p."storeId") THEN
+    RAISE EXCEPTION 'cross-store product/category links found; fix them before migrating';
+  END IF;
+END $$;
 INSERT INTO "ProductCategory" ("storeId", "productId", "categoryId")
-SELECT p."storeId", j."B", j."A" FROM "_CategoryToProduct" j JOIN "Product" p ON p.id = j."B" JOIN "Category" c ON c.id = j."A" AND c."storeId" = p."storeId";
+SELECT p."storeId", j."B", j."A" FROM "_CategoryToProduct" j JOIN "Product" p ON p.id = j."B";
 
 -- DropTable
 DROP TABLE "_CategoryToProduct";
@@ -68,56 +77,99 @@ CREATE UNIQUE INDEX "DeliveryMethod_storeId_id_key" ON "DeliveryMethod"("storeId
 CREATE UNIQUE INDEX "Offer_storeId_id_key" ON "Offer"("storeId", "id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "OfferTarget_storeId_id_key" ON "OfferTarget"("storeId", "id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Order_storeId_id_key" ON "Order"("storeId", "id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OrderItem_storeId_id_key" ON "OrderItem"("storeId", "id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "OrderStatusChange_storeId_id_key" ON "OrderStatusChange"("storeId", "id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Product_storeId_id_key" ON "Product"("storeId", "id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "ProductImage_storeId_id_key" ON "ProductImage"("storeId", "id");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "ProductVariant_storeId_id_key" ON "ProductVariant"("storeId", "id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StoreCity_storeId_id_key" ON "StoreCity"("storeId", "id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StoreFeature_storeId_id_key" ON "StoreFeature"("storeId", "id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "StoreMember_storeId_id_key" ON "StoreMember"("storeId", "id");
 
 -- AddForeignKey
 ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_storeId_fkey" FOREIGN KEY ("storeId") REFERENCES "Store"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_storeId_categoryId_fkey" FOREIGN KEY ("storeId", "categoryId") REFERENCES "Category"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ProductCategory" ADD CONSTRAINT "ProductCategory_storeId_categoryId_fkey" FOREIGN KEY ("storeId", "categoryId") REFERENCES "Category"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "ProductImage" ADD CONSTRAINT "ProductImage_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ProductImage" ADD CONSTRAINT "ProductImage_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "ProductVariant" ADD CONSTRAINT "ProductVariant_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ProductVariant" ADD CONSTRAINT "ProductVariant_storeId_productId_fkey" FOREIGN KEY ("storeId", "productId") REFERENCES "Product"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "OfferTarget" ADD CONSTRAINT "OfferTarget_storeId_offerId_fkey" FOREIGN KEY ("storeId", "offerId") REFERENCES "Offer"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "OfferTarget" ADD CONSTRAINT "OfferTarget_storeId_offerId_fkey" FOREIGN KEY ("storeId", "offerId") REFERENCES "Offer"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
 ALTER TABLE "OfferTarget" ADD CONSTRAINT "OfferTarget_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "Category"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "StoreCity" ADD CONSTRAINT "StoreCity_storeId_deliveryMethodId_fkey" FOREIGN KEY ("storeId", "deliveryMethodId") REFERENCES "DeliveryMethod"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "StoreCity" ADD CONSTRAINT "StoreCity_storeId_deliveryMethodId_fkey" FOREIGN KEY ("storeId", "deliveryMethodId") REFERENCES "DeliveryMethod"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_storeId_deliveryMethodId_fkey" FOREIGN KEY ("storeId", "deliveryMethodId") REFERENCES "DeliveryMethod"("storeId", "id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Order" ADD CONSTRAINT "Order_storeId_deliveryMethodId_fkey" FOREIGN KEY ("storeId", "deliveryMethodId") REFERENCES "DeliveryMethod"("storeId", "id") ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_storeId_orderId_fkey" FOREIGN KEY ("storeId", "orderId") REFERENCES "Order"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "OrderItem" ADD CONSTRAINT "OrderItem_storeId_orderId_fkey" FOREIGN KEY ("storeId", "orderId") REFERENCES "Order"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE "OrderStatusChange" ADD CONSTRAINT "OrderStatusChange_storeId_orderId_fkey" FOREIGN KEY ("storeId", "orderId") REFERENCES "Order"("storeId", "id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "OrderStatusChange" ADD CONSTRAINT "OrderStatusChange_storeId_orderId_fkey" FOREIGN KEY ("storeId", "orderId") REFERENCES "Order"("storeId", "id") ON DELETE CASCADE ON UPDATE RESTRICT;
 
--- Offer: exactly one discount value, matching the offer type
+-- Offer: exactly one discount value, matching the offer type (IS NOT NULL so a missing value fails)
 ALTER TABLE "Offer" ADD CONSTRAINT "Offer_discount_value_check" CHECK (
-  ("type" = 'percentage' AND "percentOff" BETWEEN 1 AND 100 AND "amountOffMinor" IS NULL)
-  OR ("type" = 'fixed_amount' AND "amountOffMinor" > 0 AND "percentOff" IS NULL)
+  ("type" = 'percentage' AND "percentOff" IS NOT NULL AND "percentOff" BETWEEN 1 AND 100 AND "amountOffMinor" IS NULL)
+  OR ("type" = 'fixed_amount' AND "amountOffMinor" IS NOT NULL AND "amountOffMinor" > 0 AND "percentOff" IS NULL)
 );
+
+-- A row never changes store: storeId is immutable on every store-owned table.
+CREATE OR REPLACE FUNCTION matjari_store_id_immutable() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF NEW."storeId" IS DISTINCT FROM OLD."storeId" THEN
+    RAISE EXCEPTION '%.storeId cannot be changed', TG_TABLE_NAME USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['StoreMember','StoreFeature','Category','Product','ProductCategory','ProductImage','ProductVariant',
+    'Offer','OfferTarget','DeliveryMethod','StoreCity','Order','OrderItem','OrderStatusChange'] LOOP
+    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE OF "storeId" ON %I FOR EACH ROW EXECUTE FUNCTION matjari_store_id_immutable()',
+      t || '_store_id_immutable', t);
+  END LOOP;
+END $$;
 
 -- Same-store guard for OPTIONAL links (Prisma cannot model composite foreign keys on optional relations).
 -- TG_ARGV[0] = referenced table, TG_ARGV[1] = foreign key column on NEW.
-CREATE OR REPLACE FUNCTION matjari_assert_same_store() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION matjari_assert_same_store() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public AS $$
 DECLARE
   ref_id text := to_jsonb(NEW) ->> TG_ARGV[1];
   ref_store text;
@@ -132,7 +184,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 CREATE TRIGGER "Category_parent_same_store" BEFORE INSERT OR UPDATE OF "parentId", "storeId" ON "Category"
   FOR EACH ROW EXECUTE FUNCTION matjari_assert_same_store('Category', 'parentId');
