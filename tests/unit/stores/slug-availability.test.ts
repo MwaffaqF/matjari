@@ -23,6 +23,7 @@ describe("checkSlugAvailability", () => {
   it("reports a used slug as taken, except to its own store", async () => {
     const [store] = await makeStores(1);
     expect(await checkSlugAvailability(store.slug)).toEqual({ status: "taken", slug: store.slug });
+    expect(await checkSlugAvailability(store.slug.toUpperCase())).toEqual({ status: "taken", slug: store.slug });
     expect(await checkSlugAvailability(store.slug, store.id)).toEqual({ status: "available", slug: store.slug });
     const [other] = await makeStores(1);
     expect(await checkSlugAvailability(store.slug, other.id)).toEqual({ status: "taken", slug: store.slug });

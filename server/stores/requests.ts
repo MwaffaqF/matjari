@@ -219,9 +219,3 @@ export async function listPendingRequests(): Promise<
     members[0] ? [{ ...store, owner: members[0].user }] : [],
   );
 }
-
-export async function isSlugAvailable(slug: string): Promise<boolean> {
-  const result = validateSlug(slug);
-  if (!result.ok) return false;
-  return (await unscopedDb.store.findUnique({ where: { slug: result.slug }, select: { id: true } })) === null;
-}

@@ -3,7 +3,6 @@ import { unscopedDb } from "@/server/db/client";
 import {
   StoreRequestError,
   approveStoreRequest,
-  isSlugAvailable,
   listPendingRequests,
   rejectStoreRequest,
   resubmitStoreRequest,
@@ -220,7 +219,7 @@ describe("review transitions", () => {
   });
 });
 
-describe("listPendingRequests and isSlugAvailable", () => {
+describe("listPendingRequests", () => {
   it("lists pending requests oldest first with the owner", async () => {
     const third = await makeUser("third");
     const a = await submitStoreRequest(ownerId, input({ slug: "first-shop" }));
@@ -230,15 +229,6 @@ describe("listPendingRequests and isSlugAvailable", () => {
     const list = await listPendingRequests();
     expect(list.map((s) => s.id)).toEqual([a.id, c.id]);
     expect(list[0].owner).toEqual({ id: ownerId, name: "owner", email: "owner@example.test", phone: null });
-  });
-
-  it("reports slug availability", async () => {
-    await submitStoreRequest(ownerId, input({ slug: "shoes-ali" }));
-    expect(await isSlugAvailable("shoes-ali")).toBe(false);
-    expect(await isSlugAvailable("SHOES-ALI")).toBe(false);
-    expect(await isSlugAvailable("free-name")).toBe(true);
-    expect(await isSlugAvailable("admin")).toBe(false);
-    expect(await isSlugAvailable("x")).toBe(false);
   });
 });
 
