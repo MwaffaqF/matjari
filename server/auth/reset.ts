@@ -9,7 +9,8 @@ import { hashPassword } from "./password";
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 const TEMP_PASSWORD_LENGTH = 10;
 
-function generateTempPassword(): string {
+/** 10 characters from an alphabet without look-alikes, for passwords shared by people. */
+export function generateTempPassword(): string {
   let out = "";
   for (let i = 0; i < TEMP_PASSWORD_LENGTH; i++) out += ALPHABET[randomInt(ALPHABET.length)];
   return out;

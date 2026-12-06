@@ -13,7 +13,8 @@
   },
   "marketing": {
     "pitch": "Create your online store in minutes and start selling to your customers.",
-    "createStore": "Create your store"
+    "createStore": "Create your store",
+    "login": "Store owner login"
   },
   "sections": {
     "admin": "Admin panel",
@@ -96,7 +97,9 @@
     "shareWhatsapp": "Share on WhatsApp",
     "qrCode": "QR code",
     "downloadQr": "Download code",
-    "shareText": "Shop at {store}: {url}"
+    "shareText": "Shop at {store}: {url}",
+    "bookmarkTitle": "Save your dashboard link",
+    "bookmarkBody": "This is where you manage your store. Bookmark it or add it to your phone's home screen."
   },
   "admin": {
     "title": "Admin panel",
@@ -178,7 +181,10 @@
     "image_too_small": "The image is too small",
     "storage_not_configured": "Image storage is not set up yet",
     "storage_failed": "The image could not be saved; please try again",
-    "image_invalid": "This image isn't valid; please upload it again"
+    "image_invalid": "This image isn't valid; please upload it again",
+    "staff_limit_reached": "You've reached your plan's staff limit",
+    "staff_already_member": "This person is already on your team",
+    "staff_cannot_remove_owner": "The store owner can't be removed"
   },
   "settings": {
     "title": "Store settings",
@@ -257,6 +263,30 @@
     "choosePhoto": "Choose photo",
     "changePhoto": "Change photo",
     "removePhoto": "Remove",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "staff": "Team",
+    "staffHint": "Add staff to help you manage the store",
+    "owner": "Owner",
+    "staffRole": "Staff",
+    "pendingFirstLogin": "Hasn't logged in yet",
+    "addStaff": "Add staff",
+    "staffName": "Staff name",
+    "staffIdentifier": "Phone or email",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from the store team? They will be signed out.",
+    "cancel": "Cancel",
+    "staffLimit": "{count} of {limit} accounts",
+    "limitUpgrade": "Your current plan includes the owner account only. To add staff, contact us to enable the \"Staff accounts\" add-on.",
+    "tempPasswordTitle": "{name} was added",
+    "tempPasswordBody": "Share the login link and temporary password. They will be asked to change it at first login. The password won't be shown again.",
+    "existingAccountBody": "They already have a Matjari account and will log in with their own password.",
+    "tempPassword": "Temporary password",
+    "loginLink": "Login link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "sendWhatsapp": "Send on WhatsApp",
+    "staffInvite": "Hi {name}, you've been added to manage {store} on Matjari.\nLogin link: {url}\nUsername: {identifier}\nTemporary password: {password}",
+    "staffInviteExisting": "Hi {name}, you've been added to manage {store} on Matjari.\nLog in with your account at: {url}",
+    "done": "Done"
   }
 }

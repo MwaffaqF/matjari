@@ -118,6 +118,20 @@ admin account are only added if missing (an existing admin keeps their current p
 Use the main address shown under **Domains**. The extra addresses Vercel creates for each
 deployment or branch do not match `ROOT_DOMAIN` and only show the home page.
 
+## 6. Image storage (Vercel Blob)
+
+Store logos, covers and (later) product photos are kept in a Vercel Blob store. No card is needed on
+the Hobby plan.
+
+1. In the project, open **Infrastructure → Storage → Blob** (or search "Blob") → **Create Blob Store**.
+2. **Name** `matjari-images`, **Region** Frankfurt (fra1), **Access** **Public**, tick **Add a
+   read-write token env var to this connection**, then **Create** and connect it to the project.
+3. Vercel adds `BLOB_READ_WRITE_TOKEN` (and `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY`). In
+   **Settings → Environment Variables** use **⋯ → Manage Blob Connection** to keep them on
+   **Production** only.
+4. After the next deployment, open the admin site → overview → **Test image storage**. It should say
+   "Storage works (vercel-blob)".
+
 ## Switching to a real domain
 
 When you are ready for real addresses such as `my.example.com` and `shoes-ali.example.com`:

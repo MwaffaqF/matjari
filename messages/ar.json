@@ -13,7 +13,8 @@
   },
   "marketing": {
     "pitch": "أنشئ متجرك الإلكتروني خلال دقائق وابدأ البيع لعملائك.",
-    "createStore": "إنشاء متجرك"
+    "createStore": "إنشاء متجرك",
+    "login": "دخول أصحاب المتاجر"
   },
   "sections": {
     "admin": "لوحة الإدارة",
@@ -96,7 +97,9 @@
     "shareWhatsapp": "مشاركة عبر واتساب",
     "qrCode": "رمز QR",
     "downloadQr": "تنزيل الرمز",
-    "shareText": "تسوّق من {store}: {url}"
+    "shareText": "تسوّق من {store}: {url}",
+    "bookmarkTitle": "احفظ رابط لوحة التحكم",
+    "bookmarkBody": "هذا هو الرابط الذي تدير منه متجرك. احفظه في المفضلة أو على الشاشة الرئيسية لهاتفك."
   },
   "admin": {
     "title": "لوحة الإدارة",
@@ -178,7 +181,10 @@
     "image_too_small": "الصورة صغيرة جداً",
     "storage_not_configured": "تخزين الصور غير مُعدّ بعد",
     "storage_failed": "تعذّر حفظ الصورة، حاول مرة أخرى",
-    "image_invalid": "الصورة غير صالحة، ارفعها من جديد"
+    "image_invalid": "الصورة غير صالحة، ارفعها من جديد",
+    "staff_limit_reached": "وصلت إلى الحد الأقصى للموظفين في خطتك",
+    "staff_already_member": "هذا الشخص موظف في متجرك بالفعل",
+    "staff_cannot_remove_owner": "لا يمكن إزالة مالك المتجر"
   },
   "settings": {
     "title": "إعدادات المتجر",
@@ -257,6 +263,30 @@
     "choosePhoto": "اختيار صورة",
     "changePhoto": "تغيير الصورة",
     "removePhoto": "إزالة",
-    "uploading": "جارٍ الرفع…"
+    "uploading": "جارٍ الرفع…",
+    "staff": "فريق العمل",
+    "staffHint": "أضف موظفين لإدارة المتجر معك",
+    "owner": "المالك",
+    "staffRole": "موظف",
+    "pendingFirstLogin": "لم يسجّل الدخول بعد",
+    "addStaff": "إضافة موظف",
+    "staffName": "اسم الموظف",
+    "staffIdentifier": "رقم الهاتف أو البريد الإلكتروني",
+    "remove": "إزالة",
+    "removeConfirm": "إزالة {name} من فريق المتجر؟ سيتم تسجيل خروجه.",
+    "cancel": "إلغاء",
+    "staffLimit": "{count} من {limit} حسابات",
+    "limitUpgrade": "خطتك الحالية تتيح حساب المالك فقط. لإضافة موظفين تواصل معنا لتفعيل إضافة «حسابات الموظفين».",
+    "tempPasswordTitle": "تمت إضافة {name}",
+    "tempPasswordBody": "شارك معه رابط الدخول وكلمة المرور المؤقتة. سيُطلب منه تغييرها عند أول دخول. لن تظهر كلمة المرور مرة أخرى.",
+    "existingAccountBody": "لديه حساب في Matjari بالفعل، سيدخل بكلمة المرور الخاصة به.",
+    "tempPassword": "كلمة المرور المؤقتة",
+    "loginLink": "رابط الدخول",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "sendWhatsapp": "إرسال عبر واتساب",
+    "staffInvite": "مرحباً {name}، تمت إضافتك لإدارة متجر {store} على Matjari.\nرابط الدخول: {url}\nاسم المستخدم: {identifier}\nكلمة المرور المؤقتة: {password}",
+    "staffInviteExisting": "مرحباً {name}، تمت إضافتك لإدارة متجر {store} على Matjari.\nادخل بحسابك من: {url}",
+    "done": "تم"
   }
 }

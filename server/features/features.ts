@@ -30,8 +30,12 @@ export async function hasFeature(storeId: string, key: FeatureKey, now?: Date): 
   return (await getEffectiveFeatures(storeId, now)).has(key);
 }
 
-/** Plan staff limit; the owner counts toward it. */
-export async function getStaffLimit(storeId: string): Promise<number> {
+/** Members allowed with the extra-staff add-on (owner included). */
+export const EXTRA_STAFF_LIMIT = 5;
+
+/** Plan staff limit (the owner counts toward it), raised to EXTRA_STAFF_LIMIT by the add-on. */
+export async function getStaffLimit(storeId: string, now?: Date): Promise<number> {
   const store = await unscopedDb.store.findUniqueOrThrow({ where: { id: storeId }, include: { plan: true } });
-  return store.plan.staffLimit;
+  const extra = await hasFeature(storeId, "extra_staff_accounts", now);
+  return extra ? Math.max(store.plan.staffLimit, EXTRA_STAFF_LIMIT) : store.plan.staffLimit;
 }

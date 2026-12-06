@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/lib/form-state";
 import { requireStoreAccess } from "@/server/auth/guards";
-import { errorKeyFor } from "@/server/lib/error-keys";
+import { errorKeyFor, type ErrorKey } from "@/server/lib/error-keys";
 import { requestClientIp } from "@/server/lib/request-ip";
 import { SOCIAL_NETWORKS } from "@/server/lib/social";
 import { saveDeliveryMethod, type DeliveryMethodInput } from "@/server/stores/delivery";
-import { updateStore } from "@/server/stores/settings";
+import { getStoreSettings, updateStore } from "@/server/stores/settings";
+import { addStaff, removeStaff } from "@/server/stores/staff";
 
 const text = (formData: FormData, name: string) => {
   const value = formData.get(name);
@@ -88,6 +89,35 @@ export async function saveDeliveryAction(formData: FormData): Promise<FormState>
     await saveDeliveryMethod(userId, storeId, input, ip);
   } catch (error) {
     return { error: error instanceof SyntaxError ? "invalid_input" : errorKeyFor(error) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export type AddStaffResult =
+  | { ok: true; name: string; identifier: string; tempPassword: string | null }
+  | { ok: false; error: ErrorKey };
+
+export async function addStaffAction(formData: FormData): Promise<AddStaffResult> {
+  const { userId, storeId, ip } = await ownerContext();
+  const name = text(formData, "name");
+  const identifier = text(formData, "identifier");
+  try {
+    const store = await getStoreSettings(storeId);
+    const { tempPassword } = await addStaff(userId, storeId, { name, identifier, countryIso: store.country.isoCode }, ip);
+    revalidatePath("/", "layout");
+    return { ok: true, name: name.trim(), identifier: identifier.trim(), tempPassword };
+  } catch (error) {
+    return { ok: false, error: errorKeyFor(error) };
+  }
+}
+
+export async function removeStaffAction(formData: FormData): Promise<FormState> {
+  const { userId, storeId, ip } = await ownerContext();
+  try {
+    await removeStaff(userId, storeId, text(formData, "userId"), ip);
+  } catch (error) {
+    return { error: errorKeyFor(error) };
   }
   revalidatePath("/", "layout");
   return { ok: true };
