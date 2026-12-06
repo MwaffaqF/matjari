@@ -6,6 +6,7 @@ import { ImageError } from "@/server/images/process";
 import { StorageError } from "@/server/storage/storage";
 import { UploadError } from "@/server/stores/images";
 import { StaffError, type StaffErrorCode } from "@/server/stores/staff";
+import { CatalogError, type CatalogErrorCode } from "@/server/catalog/categories";
 import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery";
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
 import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
@@ -53,6 +54,16 @@ export const STAFF_ERROR_KEYS: Record<StaffErrorCode, ErrorKey> = {
   not_found: "not_found",
 };
 
+export const CATALOG_ERROR_KEYS: Record<CatalogErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  parent_invalid: "category_parent_invalid",
+  has_children: "category_has_children",
+  price_invalid: "price_invalid",
+  compare_at_invalid: "compare_at_invalid",
+  category_invalid: "category_invalid",
+  type_invalid: "invalid_input",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -69,6 +80,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   }
   if (error instanceof UploadError) return "rate_limited";
   if (error instanceof StaffError) return STAFF_ERROR_KEYS[error.code];
+  if (error instanceof CatalogError) return CATALOG_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

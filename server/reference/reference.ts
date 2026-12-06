@@ -37,3 +37,8 @@ export async function listProductTypes(): Promise<ProductTypeOption[]> {
     select: { key: true, nameAr: true, nameEn: true },
   });
 }
+
+/** Product types with ids, for the product form. */
+export async function listProductTypeOptions(): Promise<{ id: string; key: string; nameAr: string; nameEn: string }[]> {
+  return unscopedDb.productType.findMany({ orderBy: [{ sortOrder: "asc" }, { key: "asc" }], select: { id: true, key: true, nameAr: true, nameEn: true } });
+}
