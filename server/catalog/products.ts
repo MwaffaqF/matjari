@@ -6,7 +6,7 @@ import { scopedDb, unscopedDb } from "@/server/db/client";
 import { parseMoneyInput } from "@/server/lib/money";
 import { validateSpecifications } from "./attributes";
 import { CatalogError } from "./categories";
-import { deleteAllProductImageFiles } from "./images";
+import { deleteImageFiles, listProductImages } from "./images";
 
 export const PRODUCT_STATUSES = ["draft", "active", "hidden"] as const;
 
@@ -181,9 +181,11 @@ export async function setProductPrice(actorId: string, storeId: string, id: stri
 }
 
 export async function deleteProduct(actorId: string, storeId: string, id: string, ip?: string | null): Promise<void> {
-  await deleteAllProductImageFiles(storeId, id);
+  const urls = (await listProductImages(storeId, id)).map((i) => i.url);
   const res = await scopedDb(storeId).product.deleteMany({ where: { id } });
   if (res.count === 0) throw new CatalogError("not_found");
+  // Files go only after the rows (cascade) are gone, so a failed delete never leaves broken photos.
+  await deleteImageFiles(urls);
   await recordAudit({ actorId, storeId, action: "catalog.product_deleted", targetType: "product", targetId: id, ip: ip ?? undefined });
 }
 

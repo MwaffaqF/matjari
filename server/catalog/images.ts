@@ -50,9 +50,7 @@ export async function deleteProductImage(actorId: string, storeId: string, image
   await recordAudit({ actorId, storeId, action: "catalog.image_deleted", targetType: "product", targetId: img.productId, after: { url: img.url } });
 }
 
-/** Deletes the storage files of a product's photos (call before deleting the product). */
-export async function deleteAllProductImageFiles(storeId: string, productId: string): Promise<void> {
-  for (const img of await listProductImages(storeId, productId)) {
-    await deleteObject(img.url).catch((error) => console.error("could not delete product image", error));
-  }
+/** Deletes storage files (best effort), after their rows are gone. */
+export async function deleteImageFiles(urls: string[]): Promise<void> {
+  for (const url of urls) await deleteObject(url).catch((error) => console.error("could not delete product image", error));
 }
