@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { createOwnerWithActiveStore, loginOwner, MY, storefront } from "./support/fixtures";
 
 test("owner adds a category and products; the storefront shows active products by category", async ({ page }) => {
@@ -18,8 +19,16 @@ test("owner adds a category and products; the storefront shows active products b
   await page.getByLabel(/^السعر \(/).fill("150,000");
   await page.getByLabel("السعر قبل الخصم (اختياري)").fill("200000");
   await page.getByRole("checkbox", { name: "رجالي" }).check();
+  await page.getByLabel("نوع المنتج").selectOption({ label: "أحذية" });
+  await page.getByLabel("الخامة").fill("جلد طبيعي");
   await page.getByRole("button", { name: "حفظ" }).click();
-  await expect(page).toHaveURL(/\/products$/);
+  await expect(page).toHaveURL(/\/products\/[^/?]+\?created=1$/);
+  await expect(page.getByText("تم إنشاء المنتج. أضف صوره الآن.")).toBeVisible();
+  await expect(page.getByLabel("الخامة")).toHaveValue("جلد طبيعي");
+  const photo = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#1E3A5F" } }).jpeg().toBuffer();
+  await page.locator("#product-photo-input").setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: photo });
+  await expect(page.getByText("الغلاف", { exact: true })).toBeVisible();
+  await page.goto(`${MY}/products`);
   await expect(page.getByText("حذاء جلد أسود")).toBeVisible();
 
   // Second product, then hide it from the list
@@ -27,6 +36,8 @@ test("owner adds a category and products; the storefront shows active products b
   await page.getByLabel("اسم المنتج بالعربية").fill("صندل صيفي");
   await page.getByLabel(/^السعر \(/).fill("90000");
   await page.getByRole("button", { name: "حفظ" }).click();
+  await expect(page).toHaveURL(/created=1$/);
+  await page.goto(`${MY}/products`);
   await page.getByRole("button", { name: "إخفاء — صندل صيفي" }).click();
   await expect(page.getByRole("button", { name: "إظهار — صندل صيفي" })).toBeVisible();
 
@@ -35,6 +46,9 @@ test("owner adds a category and products; the storefront shows active products b
   await expect(page.getByText("حذاء جلد أسود")).toBeVisible();
   await expect(page.getByText("150,000 ل.س")).toBeVisible();
   await expect(page.getByText("200,000 ل.س")).toBeVisible();
+  await expect
+    .poll(() => page.locator("main li img").first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(0);
   await expect(page.getByText("صندل صيفي")).toHaveCount(0);
   await page.getByRole("link", { name: "رجالي" }).click();
   await expect(page.getByText("حذاء جلد أسود")).toBeVisible();

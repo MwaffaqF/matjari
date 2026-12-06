@@ -192,7 +192,10 @@
     "category_has_children": "هذا التصنيف يحتوي على تصنيفات فرعية",
     "price_invalid": "السعر غير صالح",
     "compare_at_invalid": "السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي",
-    "category_invalid": "أحد التصنيفات غير موجود"
+    "category_invalid": "أحد التصنيفات غير موجود",
+    "attribute_invalid": "إحدى المواصفات غير صالحة",
+    "attribute_duplicate": "توجد مواصفة بنفس الاسم لهذا النوع",
+    "too_many_images": "وصلت إلى الحد الأقصى (8 صور)"
   },
   "settings": {
     "title": "إعدادات المتجر",
@@ -358,6 +361,35 @@
     "hiddenBadge": "مخفي",
     "categoriesEmpty": "أنشئ تصنيفات لتنظيم منتجاتك (مثل: رجالي، نسائي، أطفال).",
     "categoryDeleteConfirm": "حذف التصنيف «{name}»؟ لن تُحذف منتجاته.",
-    "all": "الكل"
+    "all": "الكل",
+    "photos": "صور المنتج",
+    "photosHint": "حتى 8 صور. الصورة الأولى هي صورة الغلاف.",
+    "addPhoto": "إضافة صورة",
+    "cover": "الغلاف",
+    "moveEarlier": "تقديم",
+    "moveLater": "تأخير",
+    "removePhoto": "حذف الصورة",
+    "photosAfterSave": "احفظ المنتج أولاً ثم أضف صوره.",
+    "specifications": "المواصفات",
+    "noSpecs": "لا توجد مواصفات لهذا النوع.",
+    "choose": "اختر",
+    "customFields": "مواصفات إضافية",
+    "customFieldsHint": "أضف حقولاً خاصة بمتجرك لكل نوع منتج (مثل: بلد الصنع).",
+    "fieldLabel": "اسم المواصفة",
+    "fieldLabelEn": "الاسم بالإنجليزية (اختياري)",
+    "fieldKind": "نوع الحقل",
+    "kinds": {
+      "text": "نص",
+      "number": "رقم",
+      "select": "اختيار واحد",
+      "multi_select": "عدة اختيارات"
+    },
+    "fieldOptions": "الخيارات (خيار في كل سطر)",
+    "addField": "إضافة مواصفة",
+    "platformField": "أساسية",
+    "customField": "خاصة بمتجرك",
+    "deleteField": "حذف",
+    "deleteFieldConfirm": "حذف المواصفة «{name}»؟",
+    "savedAddPhotos": "تم إنشاء المنتج. أضف صوره الآن."
   }
 }

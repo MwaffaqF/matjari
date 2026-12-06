@@ -4,7 +4,9 @@ import type { ProductStatus } from "@/generated/prisma/client";
 import { recordAudit } from "@/server/audit/audit";
 import { scopedDb, unscopedDb } from "@/server/db/client";
 import { parseMoneyInput } from "@/server/lib/money";
+import { validateSpecifications } from "./attributes";
 import { CatalogError } from "./categories";
+import { deleteImageFiles, listProductImages } from "./images";
 
 export const PRODUCT_STATUSES = ["draft", "active", "hidden"] as const;
 
@@ -31,6 +33,7 @@ const productSchema = z.object({
   featured: z.boolean(),
   trackStock: z.boolean(),
   stockQuantity: z.number().int().min(0).max(1_000_000).nullable(),
+  specifications: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type ProductInput = z.input<typeof productSchema>;
@@ -69,8 +72,10 @@ export async function saveProduct(actorId: string, storeId: string, input: Produ
     throw new CatalogError("category_invalid");
   }
 
+  const attributes = await validateSpecifications(storeId, data.productTypeId, data.specifications ?? {});
   const fields = {
     productTypeId: data.productTypeId,
+    attributes,
     nameAr: data.nameAr,
     nameEn: data.nameEn,
     descriptionAr: data.descriptionAr,
@@ -176,8 +181,11 @@ export async function setProductPrice(actorId: string, storeId: string, id: stri
 }
 
 export async function deleteProduct(actorId: string, storeId: string, id: string, ip?: string | null): Promise<void> {
+  const urls = (await listProductImages(storeId, id)).map((i) => i.url);
   const res = await scopedDb(storeId).product.deleteMany({ where: { id } });
   if (res.count === 0) throw new CatalogError("not_found");
+  // Files go only after the rows (cascade) are gone, so a failed delete never leaves broken photos.
+  await deleteImageFiles(urls);
   await recordAudit({ actorId, storeId, action: "catalog.product_deleted", targetType: "product", targetId: id, ip: ip ?? undefined });
 }
 
