@@ -27,7 +27,10 @@ export type ProductFormValues = {
   featured: boolean;
   trackStock: boolean;
   stockQuantity: string;
+  specifications: Record<string, string | number | string[]>;
 };
+
+export type SpecField = { key: string; label: string; kind: "text" | "number" | "select" | "multi_select" | "color"; options: { value: string; label: string }[] };
 
 export function ProductForm({
   values,
@@ -35,8 +38,10 @@ export function ProductForm({
   categories,
   currencySymbol,
   action,
+  specFields,
 }: {
   values: ProductFormValues;
+  specFields: Record<string, SpecField[]>;
   types: { id: string; name: string }[];
   categories: { id: string; name: string; child: boolean }[];
   currencySymbol: string;
@@ -45,12 +50,15 @@ export function ProductForm({
   const t = useTranslations("catalog");
   const { state, pending, onSubmit } = useServerForm(action);
   const [track, setTrack] = useState(values.trackStock);
+  const [typeId, setTypeId] = useState(values.productTypeId);
+  const fields = specFields[typeId] ?? [];
+  const specValue = (key: string) => (typeId === values.productTypeId ? values.specifications[key] : undefined);
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       {values.id ? <input type="hidden" name="id" value={values.id} /> : null}
       <Field id="productTypeId" label={t("productType")}>
-        <NativeSelect id="productTypeId" name="productTypeId" defaultValue={values.productTypeId}>
+        <NativeSelect id="productTypeId" name="productTypeId" value={typeId} onChange={(e) => setTypeId(e.target.value)}>
           {types.map((ty) => (
             <option key={ty.id} value={ty.id}>
               {ty.name}
@@ -90,6 +98,58 @@ export function ProductForm({
             ))}
           </div>
         )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-sm font-medium">{t("specifications")}</legend>
+        {fields.length === 0 ? <p className="text-sm text-muted-foreground">{t("noSpecs")}</p> : null}
+        {fields.map((f) => {
+          const id = `spec-${f.key}`;
+          const v = specValue(f.key);
+          if (f.kind === "multi_select") {
+            const chosen = Array.isArray(v) ? v : [];
+            return (
+              <div key={`${typeId}-${f.key}`} role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-2">
+                <span id={`${id}-label`} className="text-sm">{f.label}</span>
+                <input type="hidden" name={`multi:${f.key}`} value="1" />
+                <div className="flex flex-wrap gap-2">
+                  {f.options.map((o) => (
+                    <label key={o.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-3 has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+                      <input type="checkbox" name={`spec:${f.key}`} value={o.value} defaultChecked={chosen.includes(o.value)} className="size-4 accent-[var(--primary)]" />
+                      <span className="text-sm">{o.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            );
+          }
+          if (f.kind === "select" || f.kind === "color") {
+            return (
+              <Field key={`${typeId}-${f.key}`} id={id} label={f.label}>
+                <NativeSelect id={id} name={`spec:${f.key}`} defaultValue={typeof v === "string" ? v : ""}>
+                  <option value="">{t("choose")}</option>
+                  {f.options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            );
+          }
+          return (
+            <Field key={`${typeId}-${f.key}`} id={id} label={f.label}>
+              <Input
+                id={id}
+                name={`spec:${f.key}`}
+                maxLength={200}
+                inputMode={f.kind === "number" ? "decimal" : undefined}
+                dir={f.kind === "number" ? "ltr" : undefined}
+                defaultValue={v === undefined ? "" : String(v)}
+              />
+            </Field>
+          );
+        })}
       </fieldset>
 
       <Field id="status" label={t("statusLabel")}>

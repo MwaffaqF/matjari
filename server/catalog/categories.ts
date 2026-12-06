@@ -3,7 +3,18 @@ import { z } from "zod";
 import { recordAudit } from "@/server/audit/audit";
 import { scopedDb } from "@/server/db/client";
 
-export type CatalogErrorCode = "not_found" | "parent_invalid" | "has_children" | "price_invalid" | "compare_at_invalid" | "category_invalid" | "type_invalid";
+export type CatalogErrorCode =
+  | "not_found"
+  | "parent_invalid"
+  | "has_children"
+  | "price_invalid"
+  | "compare_at_invalid"
+  | "category_invalid"
+  | "type_invalid"
+  | "attribute_invalid"
+  | "attribute_duplicate"
+  | "image_invalid"
+  | "too_many_images";
 
 export class CatalogError extends Error {
   constructor(public readonly code: CatalogErrorCode) {

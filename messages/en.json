@@ -192,7 +192,10 @@
     "category_has_children": "This category has sub-categories",
     "price_invalid": "This price is not valid",
     "compare_at_invalid": "The price before discount must be higher than the price",
-    "category_invalid": "One of the categories doesn't exist"
+    "category_invalid": "One of the categories doesn't exist",
+    "attribute_invalid": "One of the specifications isn't valid",
+    "attribute_duplicate": "A specification with this name already exists for this type",
+    "too_many_images": "You've reached the limit (8 photos)"
   },
   "settings": {
     "title": "Store settings",
@@ -358,6 +361,35 @@
     "hiddenBadge": "Hidden",
     "categoriesEmpty": "Create categories to organise your products (for example: Men, Women, Kids).",
     "categoryDeleteConfirm": "Delete the category “{name}”? Its products are kept.",
-    "all": "All"
+    "all": "All",
+    "photos": "Product photos",
+    "photosHint": "Up to 8 photos. The first photo is the cover.",
+    "addPhoto": "Add photo",
+    "cover": "Cover",
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "removePhoto": "Remove photo",
+    "photosAfterSave": "Save the product first, then add its photos.",
+    "specifications": "Specifications",
+    "noSpecs": "This type has no specifications.",
+    "choose": "Choose",
+    "customFields": "Extra specifications",
+    "customFieldsHint": "Add your own fields for each product type (for example: country of origin).",
+    "fieldLabel": "Specification name",
+    "fieldLabelEn": "Name in English (optional)",
+    "fieldKind": "Field type",
+    "kinds": {
+      "text": "Text",
+      "number": "Number",
+      "select": "Single choice",
+      "multi_select": "Multiple choice"
+    },
+    "fieldOptions": "Options (one per line)",
+    "addField": "Add specification",
+    "platformField": "Standard",
+    "customField": "Your store",
+    "deleteField": "Delete",
+    "deleteFieldConfirm": "Delete the specification “{name}”?",
+    "savedAddPhotos": "Product created. Add its photos now."
   }
 }
