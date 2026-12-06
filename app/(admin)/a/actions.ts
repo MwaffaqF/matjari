@@ -1,5 +1,6 @@
 "use server";
 
+import { checkStorage, type StorageCheck } from "@/server/storage/health";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -63,4 +64,10 @@ export async function rejectRequestAction(storeId: string, formData: FormData): 
   }
   refresh();
   return { ok: true };
+}
+
+/** Admin-only end-to-end check of image storage (upload + delete a tiny file). */
+export async function checkStorageAction(): Promise<StorageCheck> {
+  await requirePlatformRole("admin");
+  return checkStorage();
 }

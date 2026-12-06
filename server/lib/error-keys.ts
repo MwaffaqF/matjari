@@ -2,6 +2,9 @@ import "server-only";
 import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
 import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
+import { ImageError } from "@/server/images/process";
+import { StorageError } from "@/server/storage/storage";
+import { UploadError } from "@/server/stores/images";
 import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery";
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
 import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
@@ -32,6 +35,7 @@ export const STORE_REQUEST_ERROR_KEYS: Record<StoreRequestErrorCode, ErrorKey> =
 export const SETTINGS_ERROR_KEYS: Record<SettingsErrorCode, ErrorKey> = {
   phone_invalid: "phone_invalid",
   link_invalid: "link_invalid",
+  image_invalid: "image_invalid",
 };
 
 export const DELIVERY_ERROR_KEYS: Record<DeliveryErrorCode, ErrorKey> = {
@@ -49,6 +53,12 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof StoreRequestError) return STORE_REQUEST_ERROR_KEYS[error.code];
   if (error instanceof SettingsError) return SETTINGS_ERROR_KEYS[error.code];
   if (error instanceof DeliveryError) return DELIVERY_ERROR_KEYS[error.code];
+  if (error instanceof ImageError) return error.code === "too_large" ? "image_too_large" : error.code === "too_small" ? "image_too_small" : "image_not_image";
+  if (error instanceof StorageError) {
+    if (error.code === "storage_failed") console.error("image storage failed", error.cause);
+    return error.code;
+  }
+  if (error instanceof UploadError) return "rate_limited";
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

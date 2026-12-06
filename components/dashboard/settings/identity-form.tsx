@@ -7,6 +7,7 @@ import { Field } from "@/components/form/field";
 import { FormError } from "@/components/form/form-error";
 import { SubmitButton } from "@/components/form/submit-button";
 import { useServerForm } from "@/components/form/use-server-form";
+import { ImagePicker } from "@/components/upload/image-picker";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,6 +22,8 @@ export type IdentityValues = {
   descriptionEn: string;
   primaryColor: string | null;
   defaultLocale: "ar" | "en";
+  logoUrl: string | null;
+  coverUrl: string | null;
 };
 
 export function IdentityForm({ values, action }: { values: IdentityValues; action: (fd: FormData) => Promise<FormState> }) {
@@ -28,6 +31,7 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
   const { state, pending, onSubmit } = useServerForm(action);
   const [color, setColor] = useState(values.primaryColor ?? DEFAULT_STORE_BRAND);
   const [name, setName] = useState(values.nameAr);
+  const [logo, setLogo] = useState(values.logoUrl);
   const valid = HEX_COLOR.test(color);
   const palette = deriveBrandPalette(valid ? color : DEFAULT_STORE_BRAND);
 
@@ -45,6 +49,9 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
       <Field id="descriptionEn" label={t("descriptionEn")}>
         <Textarea id="descriptionEn" name="descriptionEn" dir="ltr" rows={3} maxLength={500} defaultValue={values.descriptionEn} />
       </Field>
+
+      <ImagePicker kind="logo" name="logoUrl" label={t("logo")} hint={t("logoHint")} initialUrl={values.logoUrl} onChange={setLogo} />
+      <ImagePicker kind="cover" name="coverUrl" label={t("cover")} hint={t("coverHint")} initialUrl={values.coverUrl} shape="wide" />
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">{t("brandColor")}</legend>
@@ -97,7 +104,12 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
           {(["light", "dark"] as const).map((mode) => (
             <div key={mode} className="overflow-hidden rounded-lg border" style={{ backgroundColor: mode === "light" ? "#FFFFFF" : "#141414" }}>
               <div className="flex items-center gap-2 p-3" style={{ backgroundColor: palette[mode].brand, color: palette[mode].onBrand }}>
-                <span className="flex size-7 items-center justify-center rounded-full bg-black/15 text-sm font-bold">{name.trim().charAt(0) || "؟"}</span>
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- uploaded logo preview
+                  <img src={logo} alt="" className="size-7 rounded-md bg-white object-cover" />
+                ) : (
+                  <span className="flex size-7 items-center justify-center rounded-full bg-black/15 text-sm font-bold">{name.trim().charAt(0) || "؟"}</span>
+                )}
                 <span className="truncate text-sm font-bold">{name || t("nameAr")}</span>
               </div>
               <p className="p-2 text-xs" style={{ color: mode === "light" ? "#1A1A1A" : "#F2F2F2" }}>
