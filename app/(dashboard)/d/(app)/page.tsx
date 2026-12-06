@@ -4,7 +4,7 @@ import { ShareCard } from "@/components/dashboard/share-card";
 import { Card } from "@/components/ui/card";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
-import { storeDisplayHost, storeUrl } from "@/server/routing/urls";
+import { sectionUrl, storeDisplayHost, storeUrl } from "@/server/routing/urls";
 
 export default async function DashboardHome() {
   const { store, user } = await requireStoreAccess();
@@ -24,6 +24,11 @@ export default async function DashboardHome() {
           <span dir="ltr">{storeDisplayHost(store.slug)}</span>
           <ExternalLink aria-hidden className="size-4" />
         </a>
+      </Card>
+      <Card>
+        <span className="font-medium">{t("bookmarkTitle")}</span>
+        <span className="text-sm text-muted-foreground">{t("bookmarkBody")}</span>
+        <span dir="ltr" className="self-start break-all font-mono text-sm">{sectionUrl("dashboard", "/")}</span>
       </Card>
       <ShareCard url={storeUrl(store.slug)} storeName={localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar")} />
     </section>

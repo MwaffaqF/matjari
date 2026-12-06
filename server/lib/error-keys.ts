@@ -5,6 +5,7 @@ import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
 import { ImageError } from "@/server/images/process";
 import { StorageError } from "@/server/storage/storage";
 import { UploadError } from "@/server/stores/images";
+import { StaffError, type StaffErrorCode } from "@/server/stores/staff";
 import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery";
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
 import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
@@ -44,6 +45,14 @@ export const DELIVERY_ERROR_KEYS: Record<DeliveryErrorCode, ErrorKey> = {
   not_found: "not_found",
 };
 
+export const STAFF_ERROR_KEYS: Record<StaffErrorCode, ErrorKey> = {
+  limit_reached: "staff_limit_reached",
+  already_member: "staff_already_member",
+  invalid_identifier: "invalid_identifier",
+  cannot_remove_owner: "staff_cannot_remove_owner",
+  not_found: "not_found",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -59,6 +68,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
     return error.code;
   }
   if (error instanceof UploadError) return "rate_limited";
+  if (error instanceof StaffError) return STAFF_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

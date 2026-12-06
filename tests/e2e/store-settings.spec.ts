@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { createOwnerWithActiveStore, loginOwner, MY, storefront } from "./support/fixtures";
+import { createOwnerWithActiveStore, loginOwner, MY, ROOT, storefront } from "./support/fixtures";
 
 test("owner brands the store, adds contact and delivery; the storefront shows it", async ({ page }) => {
   const owner = createOwnerWithActiveStore();
@@ -61,4 +61,17 @@ test("owner brands the store, adds contact and delivery; the storefront shows it
 test("staff-only areas: settings are owner-only (no settings link for staff is covered in unit tests); unknown info page 404", async ({ page }) => {
   const res = await page.goto(`${storefront("no-such-store")}/info`);
   expect(res?.status()).toBe(404);
+});
+
+test("home page has a store owner login; team page shows the plan limit on the default plan", async ({ page }) => {
+  const owner = createOwnerWithActiveStore();
+  await page.goto(ROOT);
+  await page.getByRole("link", { name: "دخول أصحاب المتاجر" }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
+  await loginOwner(page, owner.identifier, owner.password);
+  await expect(page.getByText("احفظ رابط لوحة التحكم")).toBeVisible();
+  await page.goto(`${MY}/more/settings/staff`);
+  await expect(page.getByText("1 من 1 حسابات")).toBeVisible();
+  await expect(page.getByText(/خطتك الحالية تتيح حساب المالك فقط/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "إضافة موظف" })).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Palette, Phone, Truck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Palette, Phone, Truck, Users } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { sectionPath } from "@/server/routing/urls";
@@ -7,6 +7,7 @@ const ITEMS = [
   { key: "identity", icon: Palette },
   { key: "contact", icon: Phone },
   { key: "delivery", icon: Truck },
+  { key: "staff", icon: Users },
 ] as const;
 
 export default async function SettingsPage() {
