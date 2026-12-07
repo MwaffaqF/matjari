@@ -11,6 +11,7 @@ import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery"
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
 import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
 import { OrderError, type OrderErrorCode } from "@/server/shop/orders";
+import { ManageOrderError, type ManageOrderErrorCode } from "@/server/orders/manage";
 
 export type { ErrorKey };
 
@@ -81,6 +82,13 @@ export const ORDER_ERROR_KEYS: Record<OrderErrorCode, ErrorKey> = {
   rate_limited: "rate_limited",
 };
 
+export const MANAGE_ORDER_ERROR_KEYS: Record<ManageOrderErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  invalid_transition: "order_changed",
+  reason_required: "cancel_reason_required",
+  order_changed: "order_changed",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -99,6 +107,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof StaffError) return STAFF_ERROR_KEYS[error.code];
   if (error instanceof CatalogError) return CATALOG_ERROR_KEYS[error.code];
   if (error instanceof OrderError) return ORDER_ERROR_KEYS[error.code];
+  if (error instanceof ManageOrderError) return MANAGE_ORDER_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

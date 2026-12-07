@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, isActive, navHref } from "./nav-items";
+import { NAV_ITEMS, NewBadge, isActive, navHref } from "./nav-items";
 
 /** Side bar for screens of 1024px and wider. */
-export function SideNav({ storeName, basePath }: { storeName: string; basePath: string }) {
+export function SideNav({ storeName, basePath, newOrders = 0 }: { storeName: string; basePath: string; newOrders?: number }) {
   const t = useTranslations("dashboard");
   const pathname = usePathname();
   return (
@@ -30,7 +30,8 @@ export function SideNav({ storeName, basePath }: { storeName: string; basePath: 
                   )}
                 >
                   <Icon aria-hidden className="size-5" />
-                  {t(key)}
+                  <span className="flex-1">{t(key)}</span>
+                  {key === "orders" && newOrders > 0 ? <NewBadge count={newOrders} label={t("newOrders", { count: newOrders })} /> : null}
                 </Link>
               </li>
             );

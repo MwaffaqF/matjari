@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, isActive, navHref } from "./nav-items";
+import { NAV_ITEMS, NewBadge, isActive, navHref } from "./nav-items";
 
 /** Phone tab bar (hidden from 1024px, where the side bar takes over). */
-export function BottomNav({ basePath }: { basePath: string }) {
+export function BottomNav({ basePath, newOrders = 0 }: { basePath: string; newOrders?: number }) {
   const t = useTranslations("dashboard");
   const pathname = usePathname();
   return (
@@ -28,8 +28,9 @@ export function BottomNav({ basePath }: { basePath: string }) {
                   active ? "font-bold text-link" : "text-muted-foreground",
                 )}
               >
-                <span className={cn("rounded-full px-4 py-1", active && "bg-primary/10 dark:bg-accent/15")}>
+                <span className={cn("relative rounded-full px-4 py-1", active && "bg-primary/10 dark:bg-accent/15")}>
                   <Icon aria-hidden className="size-5" />
+                  {key === "orders" && newOrders > 0 ? <NewBadge count={newOrders} label={t("newOrders", { count: newOrders })} className="absolute end-1 -top-1" /> : null}
                 </span>
                 {t(key)}
               </Link>

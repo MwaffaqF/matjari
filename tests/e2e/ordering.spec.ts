@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { addShopData, createOwnerWithActiveStore, ROOT, storefront } from "./support/fixtures";
+import { addShopData, createOwnerWithActiveStore, loginOwner, MY, ROOT, storefront } from "./support/fixtures";
 
 test("a customer picks a size, adds to cart and places an order", async ({ page }) => {
   const owner = createOwnerWithActiveStore();
@@ -38,6 +38,25 @@ test("a customer picks a size, adds to cart and places an order", async ({ page 
   // The cart is empty afterwards.
   await page.goto(`${home}/checkout`);
   await expect(page.getByText("سلتك فارغة.")).toBeVisible();
+
+  // The owner sees the new order, calls up the details and moves it along.
+  await loginOwner(page, owner.identifier, owner.password);
+  await expect(page.getByText("لديك طلب جديد")).toBeVisible();
+  await page.goto(`${MY}/orders`);
+  await expect(page.getByTestId("new-orders-badge").first()).toHaveText("1");
+  await page.getByRole("link", { name: /#1001/ }).click();
+  await expect(page.getByText("0933123456").or(page.getByText("+963933123456"))).toBeVisible();
+  await expect(page.getByRole("link", { name: "اتصال" })).toHaveAttribute("href", "tel:+963933123456");
+  await expect(page.getByRole("link", { name: "واتساب" })).toHaveAttribute("href", /^https:\/\/wa\.me\/963933123456\?text=/);
+  await expect(page.getByText("2 × 100,000 ل.س")).toBeVisible();
+  await page.getByRole("button", { name: "تأكيد الطلب" }).click();
+  await expect(page.getByText("مؤكد").first()).toBeVisible();
+  await page.getByRole("button", { name: "خرج للتوصيل" }).click();
+  await page.getByRole("button", { name: "تم التسليم" }).click();
+  await expect(page.getByText("مكتمل").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "إلغاء الطلب" })).toHaveCount(0);
+  await page.goto(`${MY}/orders?tab=completed`);
+  await expect(page.getByRole("link", { name: /#1001/ })).toBeVisible();
 });
 
 test("internal paths with a file extension are not reachable directly", async ({ page }) => {

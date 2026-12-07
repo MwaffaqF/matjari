@@ -177,6 +177,6 @@ test("the whole flow works in English", async ({ page }) => {
   await page.goto(MY);
   await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sara's Store" })).toBeVisible();
-  await page.goto(`${MY}/orders`);
+  await page.goto(`${MY}/offers`);
   await expect(page.getByText("Coming soon")).toBeVisible();
 });

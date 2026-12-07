@@ -110,7 +110,9 @@
       "category": "أنشئ أول تصنيف",
       "product": "أضف أول منتج",
       "photo": "أضف صورة لمنتج"
-    }
+    },
+    "newOrders": "{count, plural, one {طلب جديد واحد} two {طلبان جديدان} few {# طلبات جديدة} many {# طلبًا جديدًا} other {# طلب جديد}}",
+    "newOrdersCard": "{count, plural, one {لديك طلب جديد} two {لديك طلبان جديدان} few {لديك # طلبات جديدة} many {لديك # طلبًا جديدًا} other {لديك # طلب جديد}}"
   },
   "admin": {
     "title": "لوحة الإدارة",
@@ -212,7 +214,9 @@
     "cart_empty": "سلتك فارغة.",
     "cart_changed": "تغيّرت بعض المنتجات في سلتك. راجع السلة وحاول مجددًا.",
     "delivery_invalid": "اختر طريقة استلام طلبك.",
-    "address_required": "أدخل تفاصيل عنوانك."
+    "address_required": "أدخل تفاصيل عنوانك.",
+    "order_changed": "حُدّث هذا الطلب للتو من شخص آخر. أعد تحميل الصفحة وحاول مجددًا.",
+    "cancel_reason_required": "اكتب سبب الإلغاء."
   },
   "settings": {
     "title": "إعدادات المتجر",
@@ -466,5 +470,58 @@
     "nextSteps": "راسل المتجر لمتابعة طلبك، أو سيتواصل معك المتجر على الرقم {phone}.",
     "messageStore": "راسل المتجر على واتساب",
     "whatsappOrderMessage": "مرحبًا {store}، أرسلت الطلب رقم #{number}."
+  },
+  "orders": {
+    "title": "الطلبات",
+    "tabsLabel": "تصفية الطلبات",
+    "tabs": {
+      "open": "قيد التنفيذ",
+      "completed": "المكتملة",
+      "cancelled": "الملغاة"
+    },
+    "newCount": "{count} جديد",
+    "empty": {
+      "open": "لا توجد طلبات قيد التنفيذ. تظهر الطلبات الجديدة هنا.",
+      "completed": "لا توجد طلبات مكتملة بعد.",
+      "cancelled": "لا توجد طلبات ملغاة."
+    },
+    "itemCount": "{count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
+    "status": {
+      "new": "جديد",
+      "confirmed": "مؤكد",
+      "preparing": "قيد التجهيز",
+      "out_for_delivery": "خرج للتوصيل",
+      "ready_for_pickup": "جاهز للاستلام",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "actions": {
+      "confirmed": "تأكيد الطلب",
+      "preparing": "بدء التجهيز",
+      "out_for_delivery": "خرج للتوصيل",
+      "ready_for_pickup": "جاهز للاستلام",
+      "completed": "تم التسليم"
+    },
+    "backToOrders": "→ كل الطلبات",
+    "stockWarning": "نفدت الكمية منذ إرسال هذا الطلب. التأكيد سيجعل المخزون أقل من صفر.",
+    "stockLeft": "{name}: بقي {count}",
+    "cancelOrder": "إلغاء الطلب",
+    "cancelReason": "سبب الإلغاء",
+    "confirmCancel": "إلغاء الطلب نهائيًا",
+    "keepOrder": "الإبقاء على الطلب",
+    "customer": "الزبون",
+    "call": "اتصال",
+    "whatsapp": "واتساب",
+    "whatsappMessage": "مرحبًا {name}، معك {store} بخصوص طلبك رقم #{number}.",
+    "delivery": "الاستلام",
+    "customerNote": "ملاحظة الزبون",
+    "items": "المنتجات",
+    "subtotal": "المنتجات",
+    "discount": "الخصم",
+    "deliveryFee": "التوصيل",
+    "total": "الإجمالي",
+    "history": "السجل",
+    "byCustomer": "من الزبون",
+    "byStaff": "من الدعم"
   }
 }
