@@ -41,9 +41,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/d/produ
           {t("addProduct")}
         </a>
       </div>
-      <a href={sectionPath("dashboard", "/products/categories")} className="self-start text-sm font-medium text-link underline underline-offset-4">
-        {t("manageCategories")}
-      </a>
+      <div className="flex flex-wrap gap-x-4">
+        <a href={sectionPath("dashboard", "/products/categories")} className="min-h-11 content-center text-sm font-medium text-link underline underline-offset-4">
+          {t("manageCategories")}
+        </a>
+        <a href={sectionPath("dashboard", "/products/attributes")} className="min-h-11 content-center text-sm font-medium text-link underline underline-offset-4">
+          {t("customFields")}
+        </a>
+      </div>
 
       <form method="get" className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row sm:items-end">
         <div className="relative flex-1">

@@ -9,7 +9,7 @@ export default async function NewProductPage() {
     <ProductPage
       storeId={store.id}
       title={t("newProduct")}
-      values={{ nameAr: "", nameEn: "", descriptionAr: "", descriptionEn: "", price: "", compareAt: "", sku: "", categoryIds: [], status: "active", featured: false, trackStock: false, stockQuantity: "" }}
+      values={{ nameAr: "", nameEn: "", descriptionAr: "", descriptionEn: "", price: "", compareAt: "", sku: "", categoryIds: [], status: "active", featured: false, trackStock: false, stockQuantity: "", specifications: {} }}
     />
   );
 }
