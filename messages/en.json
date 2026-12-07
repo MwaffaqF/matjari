@@ -110,7 +110,9 @@
       "category": "Create your first category",
       "product": "Add your first product",
       "photo": "Add a photo to a product"
-    }
+    },
+    "newOrders": "{count, plural, one {# new order} other {# new orders}}",
+    "newOrdersCard": "{count, plural, one {You have # new order} other {You have # new orders}}"
   },
   "admin": {
     "title": "Admin panel",
@@ -212,7 +214,9 @@
     "cart_empty": "Your cart is empty.",
     "cart_changed": "Some items in your cart changed. Check your cart and try again.",
     "delivery_invalid": "Choose how you want to receive your order.",
-    "address_required": "Enter your address details."
+    "address_required": "Enter your address details.",
+    "order_changed": "This order was just updated by someone else. Reload and try again.",
+    "cancel_reason_required": "Write the reason for cancelling."
   },
   "settings": {
     "title": "Store settings",
@@ -466,5 +470,58 @@
     "nextSteps": "Message the store to continue your order, or the store will contact you on {phone}.",
     "messageStore": "Message the store on WhatsApp",
     "whatsappOrderMessage": "Hello {store}, I placed order #{number}."
+  },
+  "orders": {
+    "title": "Orders",
+    "tabsLabel": "Order filters",
+    "tabs": {
+      "open": "Open",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "newCount": "{count} new",
+    "empty": {
+      "open": "No open orders. New orders appear here.",
+      "completed": "No completed orders yet.",
+      "cancelled": "No cancelled orders."
+    },
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "status": {
+      "new": "New",
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "out_for_delivery": "Out for delivery",
+      "ready_for_pickup": "Ready for pickup",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "confirmed": "Confirm order",
+      "preparing": "Start preparing",
+      "out_for_delivery": "Out for delivery",
+      "ready_for_pickup": "Ready for pickup",
+      "completed": "Mark completed"
+    },
+    "backToOrders": "← All orders",
+    "stockWarning": "Stock ran out since this order was placed. Confirming will take stock below zero.",
+    "stockLeft": "{name}: {count} left",
+    "cancelOrder": "Cancel order",
+    "cancelReason": "Cancellation reason",
+    "confirmCancel": "Cancel the order",
+    "keepOrder": "Keep the order",
+    "customer": "Customer",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "whatsappMessage": "Hello {name}, this is {store} about your order #{number}.",
+    "delivery": "Delivery",
+    "customerNote": "Customer note",
+    "items": "Items",
+    "subtotal": "Items",
+    "discount": "Discount",
+    "deliveryFee": "Delivery",
+    "total": "Total",
+    "history": "History",
+    "byCustomer": "by the customer",
+    "byStaff": "by support"
   }
 }

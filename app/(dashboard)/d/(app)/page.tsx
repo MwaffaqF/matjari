@@ -6,16 +6,23 @@ import { requireStoreAccess } from "@/server/auth/guards";
 import { localized } from "@/server/lib/localized";
 import { sectionPath, sectionUrl, storeDisplayHost, storeUrl } from "@/server/routing/urls";
 import { CHECKLIST_LINKS, getSetupChecklist } from "@/server/stores/checklist";
+import { countNewOrders } from "@/server/orders/manage";
 import { CircleCheck, Circle } from "lucide-react";
 
 export default async function DashboardHome() {
   const { store, user, member } = await requireStoreAccess();
-  const [t, locale, checklist] = await Promise.all([getTranslations("dashboard"), getLocale(), getSetupChecklist(store.id)]);
+  const [t, locale, checklist, newOrders] = await Promise.all([getTranslations("dashboard"), getLocale(), getSetupChecklist(store.id), countNewOrders(store.id)]);
   const doneCount = checklist.filter((c) => c.done).length;
   return (
     <section className="flex flex-col gap-4">
       <h1 className="font-heading text-2xl font-bold">{localized(store.nameAr, store.nameEn, locale === "en" ? "en" : "ar")}</h1>
       <p className="text-muted-foreground">{t("welcome", { name: user.name })}</p>
+      {newOrders > 0 ? (
+        <a href={sectionPath("dashboard", "/orders")} className="flex min-h-14 items-center justify-between gap-2 rounded-xl bg-accent px-4 font-medium text-accent-foreground">
+          <span>{t("newOrdersCard", { count: newOrders })}</span>
+          <span aria-hidden>{locale === "en" ? "→" : "←"}</span>
+        </a>
+      ) : null}
       {member.role === "owner" && doneCount < checklist.length ? (
         <Card>
           <div className="flex items-center justify-between gap-2">

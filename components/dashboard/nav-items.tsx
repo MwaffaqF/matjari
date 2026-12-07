@@ -20,3 +20,16 @@ export function isActive(pathname: string, basePath: string, href: string): bool
   const full = navHref(basePath, href);
   return href === "/" ? pathname === full : pathname === full || pathname.startsWith(`${full}/`);
 }
+
+/** Count of new orders on the Orders tab. */
+export function NewBadge({ count, label, className }: { count: number; label: string; className?: string }) {
+  return (
+    <span
+      aria-label={label}
+      data-testid="new-orders-badge"
+      className={`flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold leading-5 text-accent-foreground ${className ?? ""}`}
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
