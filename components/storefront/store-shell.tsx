@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { CartButton, CartProvider } from "@/components/storefront/cart";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { localized } from "@/server/lib/localized";
@@ -32,6 +33,7 @@ export async function StoreShell({
   } as CSSProperties;
 
   return (
+    <CartProvider slug={store.slug}>
     <div className="flex min-h-dvh flex-col" style={vars}>
       <header className="bg-[var(--store-brand)] text-[var(--store-on-brand)] dark:bg-[var(--store-brand-dark)] dark:text-[var(--store-on-brand-dark)]">
         {store.coverUrl ? (
@@ -54,6 +56,7 @@ export async function StoreShell({
             </span>
           </a>
           <div className="flex shrink-0 items-center gap-2 text-foreground">
+            <CartButton href={`${homeHref}/checkout`} />
             <LocaleSwitch />
             <ThemeToggle />
           </div>
@@ -74,5 +77,6 @@ export async function StoreShell({
         ) : null}
       </footer>
     </div>
+    </CartProvider>
   );
 }

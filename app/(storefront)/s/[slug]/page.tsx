@@ -73,7 +73,8 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => (
-            <li key={p.id} className="flex flex-col gap-2 rounded-xl border bg-card p-2">
+            <li key={p.id}>
+              <a href={`${home}/p/${p.id}`} className="flex h-full flex-col gap-2 rounded-xl border bg-card p-2">
               <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted">
                 {p.coverUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- store image on the storage host
@@ -92,6 +93,7 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
                   <s className="text-xs text-muted-foreground">{formatMoney(p.compareAtMinor, settings.currency, lang)}</s>
                 ) : null}
               </p>
+              </a>
             </li>
           ))}
         </ul>
