@@ -79,6 +79,15 @@ async function main(): Promise<unknown> {
         await saveDeliveryMethod(owner, id, { type: "pickup", nameAr: "استلام من المتجر", active: true, cities: [] });
         return { productId: product.id, cityNameAr: city.nameAr };
       }
+      case "place-order": {
+        // An order for size 41 with pickup, as a customer would place it.
+        const id = await storeId();
+        const { placeOrder } = await import("@/server/shop/orders");
+        const variant = await unscopedDb.productVariant.findFirstOrThrow({ where: { storeId: id, stockQuantity: { gt: 0 } } });
+        const pickup = await unscopedDb.deliveryMethod.findFirstOrThrow({ where: { storeId: id, type: "pickup" } });
+        const placed = await placeOrder(args.slug, { name: args.name, phone: args.phone, deliveryMethodId: pickup.id, items: [{ productId: variant.productId, variantId: variant.id, qty: 1 }] }, null);
+        return { orderNumber: placed.orderNumber };
+      }
       case "suspend":
         await unscopedDb.store.update({ where: { id: await storeId() }, data: { status: "suspended" } });
         return { ok: true };

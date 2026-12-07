@@ -91,6 +91,7 @@ model User {
   statusChanges   OrderStatusChange[]
   featuresEnabled StoreFeature[]
   auditLogs       AuditLog[]
+  pushSubscriptions PushSubscription[]
 }
 
 model Session {
@@ -234,6 +235,7 @@ model Store {
   orderStatusChanges   OrderStatusChange[]
   productCategories    ProductCategory[]
   auditLogs            AuditLog[]
+  pushSubscriptions    PushSubscription[]
 
   @@index([status])
   @@index([countryId])
@@ -621,4 +623,24 @@ model PlatformSetting {
   value     Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// A browser (phone or computer) of a store member that receives new-order notifications.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  storeId   String
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, id])
+  @@index([storeId])
+  @@index([userId])
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { unscopedDb } from "@/server/db/client";
 import { whatsappUrl } from "@/server/lib/whatsapp";
 
+/** Keys an admin may read or edit. `vapidKeys` (web push, server/notifications/push.ts) holds a private key and is deliberately not one of them. */
 export type PlatformSettingKey = "supportWhatsapp";
 
 /** The stored JSON value of a platform setting, or null when it is not set. */

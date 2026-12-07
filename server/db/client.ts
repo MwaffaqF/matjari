@@ -74,6 +74,7 @@ export const STORE_SCOPED_MODELS = [
   "OrderItem",
   "OrderStatusChange",
   "StoreFeature",
+  "PushSubscription",
 ] as const satisfies readonly Prisma.ModelName[];
 
 export type StoreScopedModel = (typeof STORE_SCOPED_MODELS)[number];
@@ -211,6 +212,7 @@ export const SCOPED_RELATIONS: Record<StoreScopedModel, Record<string, Prisma.Mo
   },
   OrderItem: { store: "Store", order: "Order", product: "Product", variant: "ProductVariant", offer: "Offer" },
   OrderStatusChange: { store: "Store", order: "Order", by: "User" },
+  PushSubscription: { store: "Store", user: "User" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);
