@@ -7,6 +7,7 @@ import { parseMoneyInput } from "@/server/lib/money";
 import { validateSpecifications } from "./attributes";
 import { CatalogError } from "./categories";
 import { deleteImageFiles, listProductImages } from "./images";
+import { productOutOfStock } from "./variants";
 
 export const PRODUCT_STATUSES = ["draft", "active", "hidden"] as const;
 
@@ -128,9 +129,19 @@ export async function listProducts(storeId: string, filter: ProductFilter = {}) 
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 200,
-    include: { categories: { select: { categoryId: true } }, images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+    include: {
+      categories: { select: { categoryId: true } },
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+      variants: { select: { active: true, stockQuantity: true } },
+    },
   });
-  return rows.map(({ categories, images, ...p }) => ({ ...p, categoryIds: categories.map((c) => c.categoryId), coverUrl: images[0]?.url ?? null }));
+  return rows.map(({ categories, images, variants, ...p }) => ({
+    ...p,
+    categoryIds: categories.map((c) => c.categoryId),
+    coverUrl: images[0]?.url ?? null,
+    variantCount: variants.filter((v) => v.active).length,
+    outOfStock: productOutOfStock(p, variants),
+  }));
 }
 
 export async function getProduct(storeId: string, id: string) {
@@ -201,15 +212,15 @@ export async function listStorefrontProducts(storeId: string, categoryId?: strin
     where: { status: "active", ...(categoryIds ? { categories: { some: { categoryId: { in: categoryIds } } } } : {}) },
     orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
     take: 120,
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } } },
+    include: { images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } }, variants: { select: { active: true, stockQuantity: true } } },
   });
-  return rows.map(({ images, ...p }) => ({
+  return rows.map(({ images, variants, ...p }) => ({
     id: p.id,
     nameAr: p.nameAr,
     nameEn: p.nameEn,
     priceMinor: p.priceMinor,
     compareAtMinor: p.compareAtMinor,
-    outOfStock: isOutOfStock(p),
+    outOfStock: productOutOfStock(p, variants),
     coverUrl: images[0]?.url ?? null,
   }));
 }

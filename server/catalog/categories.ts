@@ -14,7 +14,8 @@ export type CatalogErrorCode =
   | "attribute_invalid"
   | "attribute_duplicate"
   | "image_invalid"
-  | "too_many_images";
+  | "too_many_images"
+  | "variant_invalid";
 
 export class CatalogError extends Error {
   constructor(public readonly code: CatalogErrorCode) {

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { listCategories } from "@/server/catalog/categories";
-import { isOutOfStock, listProducts, PRODUCT_STATUSES } from "@/server/catalog/products";
+import { listProducts, PRODUCT_STATUSES } from "@/server/catalog/products";
 import { localized } from "@/server/lib/localized";
 import { formatMoney } from "@/server/lib/money";
 import { sectionPath } from "@/server/routing/urls";
@@ -81,7 +81,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/d/produ
       ) : (
         <ul className="flex flex-col divide-y rounded-xl border bg-card">
           {products.map((p) => {
-            const out = isOutOfStock(p);
+            const out = p.outOfStock;
             return (
               <li key={p.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
                 <a href={sectionPath("dashboard", `/products/${p.id}`)} className="flex min-w-0 flex-1 items-center gap-3">
@@ -99,6 +99,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/d/produ
                     <span className="flex flex-wrap gap-1 text-xs">
                       <span className="rounded-full bg-badge px-2 py-0.5 text-badge-foreground">{t(`status.${p.status}`)}</span>
                       {out ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-destructive">{t("outOfStock")}</span> : null}
+                      {p.variantCount > 0 ? <span className="rounded-full border px-2 py-0.5 text-muted-foreground">{t("variantCount", { count: p.variantCount })}</span> : null}
                     </span>
                   </span>
                 </a>
@@ -108,11 +109,13 @@ export default async function ProductsPage({ searchParams }: PageProps<"/d/produ
                       {p.status === "active" ? t("hide") : t("show")}
                     </Button>
                   </ActionForm>
-                  <ActionForm action={setStockAction} fields={{ productId: p.id, inStock: out ? "true" : "false" }}>
-                    <Button type="submit" variant="outline" aria-label={`${out ? t("markIn") : t("markOut")} — ${p.nameAr}`}>
-                      {out ? t("markIn") : t("markOut")}
-                    </Button>
-                  </ActionForm>
+                  {p.variantCount === 0 ? (
+                    <ActionForm action={setStockAction} fields={{ productId: p.id, inStock: out ? "true" : "false" }}>
+                      <Button type="submit" variant="outline" aria-label={`${out ? t("markIn") : t("markOut")} — ${p.nameAr}`}>
+                        {out ? t("markIn") : t("markOut")}
+                      </Button>
+                    </ActionForm>
+                  ) : null}
                 </div>
               </li>
             );

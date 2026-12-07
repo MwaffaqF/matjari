@@ -28,8 +28,17 @@ test("owner adds a category and products; the storefront shows active products b
   const photo = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#1E3A5F" } }).jpeg().toBuffer();
   await page.locator("#product-photo-input").setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(page.getByText("الغلاف", { exact: true })).toBeVisible();
+  // Sizes 41 and 42 in black, with stock
+  await page.getByRole("button", { name: "41", exact: true }).click();
+  await page.getByRole("button", { name: "42", exact: true }).click();
+  await page.getByRole("button", { name: "أسود", exact: true }).click();
+  await page.getByLabel("الكمية — 41 / أسود").fill("3");
+  await page.getByLabel("الكمية — 42 / أسود").fill("2");
+  await page.getByRole("button", { name: "حفظ الخيارات" }).click();
+  await expect(page.getByText("تم حفظ الخيارات")).toBeVisible();
   await page.goto(`${MY}/products`);
   await expect(page.getByText("حذاء جلد أسود")).toBeVisible();
+  await expect(page.getByText("2 خيار")).toBeVisible();
 
   // Second product, then hide it from the list
   await page.goto(`${MY}/products/new`);
@@ -55,8 +64,15 @@ test("owner adds a category and products; the storefront shows active products b
 
   // Out of stock shows "sold out"
   await page.goto(`${MY}/products`);
-  await page.getByRole("button", { name: "نفد — حذاء جلد أسود" }).click();
-  await expect(page.getByRole("button", { name: "متوفر — حذاء جلد أسود" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "نفد — حذاء جلد أسود" })).toHaveCount(0);
+  await page.getByRole("button", { name: "إظهار — صندل صيفي" }).click();
+  await page.getByRole("button", { name: "نفد — صندل صيفي" }).click();
+  await expect(page.getByRole("button", { name: "متوفر — صندل صيفي" })).toBeVisible();
   await page.goto(storefront(owner.slug));
   await expect(page.getByText("نفد", { exact: true })).toBeVisible();
+
+  // Checklist on the dashboard home
+  await page.goto(MY);
+  await expect(page.getByText("جهّز متجرك")).toBeVisible();
+  await expect(page.getByRole("link", { name: "أضف أول منتج" })).toBeVisible();
 });

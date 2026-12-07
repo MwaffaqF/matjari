@@ -66,6 +66,7 @@ export const CATALOG_ERROR_KEYS: Record<CatalogErrorCode, ErrorKey> = {
   attribute_duplicate: "attribute_duplicate",
   image_invalid: "image_invalid",
   too_many_images: "too_many_images",
+  variant_invalid: "variant_invalid",
 };
 
 /**
