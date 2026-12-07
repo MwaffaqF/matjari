@@ -523,5 +523,25 @@
     "history": "History",
     "byCustomer": "by the customer",
     "byStaff": "by support"
+  },
+  "alerts": {
+    "pushTitle": "New order #{number}",
+    "pushBody": "{name} · {total}",
+    "testTitle": "Order alerts work",
+    "testBody": "New orders will show up like this.",
+    "onTitle": "Order alerts are on for this device",
+    "offTitle": "Get notified about new orders",
+    "hint": {
+      "on": "You'll get a notification for each new order, even when Matjari is closed.",
+      "off": "Get a notification and a sound for each new order on this phone or computer.",
+      "ios_install": "On iPhone: tap Share, then “Add to Home Screen”, open Matjari from there and turn alerts on. Until then, keep this page open to hear new orders.",
+      "denied": "Notifications are blocked for this site. Allow them in your browser settings, then reload.",
+      "unsupported": "This browser can't show notifications. Keep this page open: new orders still play a sound and appear here."
+    },
+    "turnOn": "Turn on alerts",
+    "turnOff": "Turn off",
+    "test": "Send a test",
+    "testSent": "Sent. It should appear in a few seconds.",
+    "failed": "Couldn't turn on alerts. Try again, or keep this page open to hear new orders."
   }
 }

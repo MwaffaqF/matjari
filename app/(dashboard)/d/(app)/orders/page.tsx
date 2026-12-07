@@ -1,24 +1,27 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AlertsCard } from "@/components/dashboard/orders/alerts-card";
 import { StatusBadge } from "@/components/dashboard/orders/status-badge";
+import { getVapidPublicKey } from "@/server/notifications/push";
 import { cn } from "@/lib/utils";
 import { requireStoreAccess } from "@/server/auth/guards";
 import { formatMoney } from "@/server/lib/money";
 import { formatDateTime } from "@/server/lib/datetime";
 import { countNewOrders, listOrders, ORDER_TABS, type OrderTab } from "@/server/orders/manage";
-import { sectionPath } from "@/server/routing/urls";
+import { sectionPath, sectionPrefix } from "@/server/routing/urls";
 import { getStoreSettings } from "@/server/stores/settings";
 
 export default async function OrdersPage({ searchParams }: PageProps<"/d/orders">) {
   const { store } = await requireStoreAccess();
   const sp = await searchParams;
   const tab: OrderTab = (ORDER_TABS as readonly string[]).includes(String(sp.tab)) ? (sp.tab as OrderTab) : "open";
-  const [t, locale, settings, orders, newCount] = await Promise.all([
+  const [t, locale, settings, orders, newCount, vapidPublicKey] = await Promise.all([
     getTranslations("orders"),
     getLocale(),
     getStoreSettings(store.id),
     listOrders(store.id, tab),
     countNewOrders(store.id),
+    getVapidPublicKey(),
   ]);
   const lang = locale === "en" ? "en" : "ar";
   const Chevron = lang === "ar" ? ChevronLeft : ChevronRight;
@@ -26,6 +29,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/d/orders"
   return (
     <section className="flex flex-col gap-4">
       <h1 className="font-heading text-2xl font-bold">{t("title")}</h1>
+      <AlertsCard basePath={sectionPrefix("dashboard")} vapidPublicKey={vapidPublicKey} />
       <nav aria-label={t("tabsLabel")} className="flex gap-2 overflow-x-auto">
         {ORDER_TABS.map((key) => (
           <a

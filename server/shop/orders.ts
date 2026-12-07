@@ -174,7 +174,7 @@ export async function placeOrder(storeSlug: string, input: PlaceOrderInput, ip: 
     after: { orderNumber, totalMinor: order.totalMinor, items: lines.length },
     ip: ip ?? undefined,
   });
-  return { id: order.id, orderNumber: order.orderNumber };
+  return { id: order.id, orderNumber: order.orderNumber, storeId: store.id };
 }
 
 /** What the confirmation page shows: only for the order id the customer just received. */
