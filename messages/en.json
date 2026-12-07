@@ -99,7 +99,18 @@
     "downloadQr": "Download code",
     "shareText": "Shop at {store}: {url}",
     "bookmarkTitle": "Save your dashboard link",
-    "bookmarkBody": "This is where you manage your store. Bookmark it or add it to your phone's home screen."
+    "bookmarkBody": "This is where you manage your store. Bookmark it or add it to your phone's home screen.",
+    "checklistTitle": "Set up your store",
+    "checklistProgress": "{done} of {total}",
+    "checklist": {
+      "logo": "Add your store logo",
+      "brand": "Choose a colour and add a description",
+      "whatsapp": "Add a WhatsApp number",
+      "delivery": "Turn on pickup or delivery",
+      "category": "Create your first category",
+      "product": "Add your first product",
+      "photo": "Add a photo to a product"
+    }
   },
   "admin": {
     "title": "Admin panel",
@@ -195,7 +206,8 @@
     "category_invalid": "One of the categories doesn't exist",
     "attribute_invalid": "One of the specifications isn't valid",
     "attribute_duplicate": "A specification with this name already exists for this type",
-    "too_many_images": "You've reached the limit (8 photos)"
+    "too_many_images": "You've reached the limit (8 photos)",
+    "variant_invalid": "One of the options (sizes/colours) isn't valid"
   },
   "settings": {
     "title": "Store settings",
@@ -390,6 +402,18 @@
     "customField": "Your store",
     "deleteField": "Delete",
     "deleteFieldConfirm": "Delete the specification “{name}”?",
-    "savedAddPhotos": "Product created. Add its photos now."
+    "savedAddPhotos": "Product created. Add its photos now.",
+    "variants": "Sizes and colours",
+    "variantsHint": "Choose the available values, then set the quantity for each option. Leave the price empty to use the product's price.",
+    "noVariantAxes": "This type has no sizes or colours.",
+    "variantPrice": "Price",
+    "variantStock": "Quantity",
+    "variantActive": "Available",
+    "saveVariants": "Save options",
+    "variantsSaved": "Options saved",
+    "variantCount": "{count} options",
+    "combination": "Option",
+    "noCombinations": "Choose at least one value.",
+    "basePrice": "Product price"
   }
 }

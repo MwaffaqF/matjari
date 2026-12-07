@@ -99,7 +99,18 @@
     "downloadQr": "تنزيل الرمز",
     "shareText": "تسوّق من {store}: {url}",
     "bookmarkTitle": "احفظ رابط لوحة التحكم",
-    "bookmarkBody": "هذا هو الرابط الذي تدير منه متجرك. احفظه في المفضلة أو على الشاشة الرئيسية لهاتفك."
+    "bookmarkBody": "هذا هو الرابط الذي تدير منه متجرك. احفظه في المفضلة أو على الشاشة الرئيسية لهاتفك.",
+    "checklistTitle": "جهّز متجرك",
+    "checklistProgress": "{done} من {total}",
+    "checklist": {
+      "logo": "أضف شعار المتجر",
+      "brand": "اختر لون المتجر وأضف وصفاً",
+      "whatsapp": "أضف رقم واتساب",
+      "delivery": "فعّل طريقة استلام أو توصيل",
+      "category": "أنشئ أول تصنيف",
+      "product": "أضف أول منتج",
+      "photo": "أضف صورة لمنتج"
+    }
   },
   "admin": {
     "title": "لوحة الإدارة",
@@ -195,7 +206,8 @@
     "category_invalid": "أحد التصنيفات غير موجود",
     "attribute_invalid": "إحدى المواصفات غير صالحة",
     "attribute_duplicate": "توجد مواصفة بنفس الاسم لهذا النوع",
-    "too_many_images": "وصلت إلى الحد الأقصى (8 صور)"
+    "too_many_images": "وصلت إلى الحد الأقصى (8 صور)",
+    "variant_invalid": "أحد الخيارات (المقاسات/الألوان) غير صالح"
   },
   "settings": {
     "title": "إعدادات المتجر",
@@ -390,6 +402,18 @@
     "customField": "خاصة بمتجرك",
     "deleteField": "حذف",
     "deleteFieldConfirm": "حذف المواصفة «{name}»؟",
-    "savedAddPhotos": "تم إنشاء المنتج. أضف صوره الآن."
+    "savedAddPhotos": "تم إنشاء المنتج. أضف صوره الآن.",
+    "variants": "المقاسات والألوان",
+    "variantsHint": "اختر القيم المتوفرة، ثم حدّد الكمية لكل خيار. اترك السعر فارغاً لاستخدام سعر المنتج.",
+    "noVariantAxes": "هذا النوع لا يحتوي على مقاسات أو ألوان.",
+    "variantPrice": "السعر",
+    "variantStock": "الكمية",
+    "variantActive": "متوفر",
+    "saveVariants": "حفظ الخيارات",
+    "variantsSaved": "تم حفظ الخيارات",
+    "variantCount": "{count} خيار",
+    "combination": "الخيار",
+    "noCombinations": "اختر قيمة واحدة على الأقل.",
+    "basePrice": "سعر المنتج"
   }
 }

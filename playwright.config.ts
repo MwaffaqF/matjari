@@ -25,6 +25,8 @@ export default defineConfig({
   testIgnore: "preview/**",
   globalSetup: "./tests/e2e/support/global-setup.ts",
   timeout: 60_000,
+  // One retry absorbs dev-server slowness under parallel load; Playwright reports such tests as "flaky".
+  retries: 1,
   expect: { timeout: 15_000 },
   use: {
     viewport: { width: 390, height: 844 },

@@ -7,6 +7,7 @@ import { requireStoreAccess } from "@/server/auth/guards";
 import { addCustomAttribute, deleteCustomAttribute } from "@/server/catalog/attributes";
 import { deleteCategory, moveCategory, saveCategory } from "@/server/catalog/categories";
 import { addProductImage, deleteProductImage, moveProductImage } from "@/server/catalog/images";
+import { saveVariants } from "@/server/catalog/variants";
 import { deleteProduct, PRODUCT_STATUSES, saveProduct, setProductInStock, setProductPrice, setProductStatus } from "@/server/catalog/products";
 import { errorKeyFor } from "@/server/lib/error-keys";
 import { requestClientIp } from "@/server/lib/request-ip";
@@ -212,6 +213,19 @@ export async function deleteCategoryAction(formData: FormData): Promise<FormStat
     await deleteCategory(userId, storeId, text(formData, "id"), ip);
   } catch (error) {
     return { error: errorKeyFor(error) };
+  }
+  return done();
+}
+
+/** The variants editor posts the table as JSON (rows are generated in the browser). */
+export async function saveVariantsAction(formData: FormData): Promise<FormState> {
+  const { userId, storeId, ip } = await ctx();
+  try {
+    const payload = text(formData, "rows");
+    if (payload.length > 50_000) return { error: "invalid_input" };
+    await saveVariants(userId, storeId, text(formData, "productId"), { rows: JSON.parse(payload) }, ip);
+  } catch (error) {
+    return { error: error instanceof SyntaxError ? "invalid_input" : errorKeyFor(error) };
   }
   return done();
 }

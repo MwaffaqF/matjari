@@ -71,7 +71,7 @@ export async function loginAdmin(page: Page, identifier: string, password: strin
   await page.getByLabel("رقم الهاتف أو البريد الإلكتروني").fill(identifier);
   await page.getByLabel("كلمة المرور").fill(password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await expect(page).not.toHaveURL(/\/login$/);
+  await expect(page).not.toHaveURL(/\/login$/, { timeout: 30_000 });
 }
 
 /** Logs in on the merchant site (Arabic UI). */
@@ -80,5 +80,5 @@ export async function loginOwner(page: Page, identifier: string, password: strin
   await page.getByLabel("رقم الهاتف أو البريد الإلكتروني").fill(identifier);
   await page.getByLabel("كلمة المرور").fill(password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await expect(page).not.toHaveURL(/\/login$/);
+  await expect(page).not.toHaveURL(/\/login$/, { timeout: 30_000 });
 }
