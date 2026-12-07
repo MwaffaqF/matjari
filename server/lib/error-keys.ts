@@ -10,6 +10,7 @@ import { CatalogError, type CatalogErrorCode } from "@/server/catalog/categories
 import { DeliveryError, type DeliveryErrorCode } from "@/server/stores/delivery";
 import { StoreRequestError, type StoreRequestErrorCode } from "@/server/stores/requests";
 import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings";
+import { OrderError, type OrderErrorCode } from "@/server/shop/orders";
 
 export type { ErrorKey };
 
@@ -69,6 +70,17 @@ export const CATALOG_ERROR_KEYS: Record<CatalogErrorCode, ErrorKey> = {
   variant_invalid: "variant_invalid",
 };
 
+export const ORDER_ERROR_KEYS: Record<OrderErrorCode, ErrorKey> = {
+  store_unavailable: "store_unavailable",
+  cart_empty: "cart_empty",
+  cart_changed: "cart_changed",
+  phone_invalid: "phone_invalid",
+  delivery_invalid: "delivery_invalid",
+  city_invalid: "city_invalid",
+  address_required: "address_required",
+  rate_limited: "rate_limited",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -86,6 +98,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof UploadError) return "rate_limited";
   if (error instanceof StaffError) return STAFF_ERROR_KEYS[error.code];
   if (error instanceof CatalogError) return CATALOG_ERROR_KEYS[error.code];
+  if (error instanceof OrderError) return ORDER_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

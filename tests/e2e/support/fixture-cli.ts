@@ -58,6 +58,27 @@ async function main(): Promise<unknown> {
       case "reject":
         await rejectStoreRequest(await adminId(), await storeId(), args.reason);
         return { ok: true };
+      case "shop": {
+        // A product with sizes (41 in stock, 42 sold out), store delivery to the first city and pickup.
+        const id = await storeId();
+        const owner = (await unscopedDb.storeMember.findFirstOrThrow({ where: { storeId: id, role: "owner" } })).userId;
+        const { saveDeliveryMethod } = await import("@/server/stores/delivery");
+        const shoes = await unscopedDb.productType.findFirstOrThrow({ where: { key: "shoes" } });
+        const city = await unscopedDb.city.findFirstOrThrow({ orderBy: { sortOrder: "asc" } });
+        await unscopedDb.store.update({ where: { id }, data: { whatsappNumber: "+963933000111" } });
+        const product = await unscopedDb.product.create({
+          data: { storeId: id, productTypeId: shoes.id, nameAr: "حذاء رياضي", priceMinor: 100000, status: "active" },
+        });
+        await unscopedDb.productVariant.createMany({
+          data: [
+            { storeId: id, productId: product.id, attributeValues: { size: "41" }, stockQuantity: 5 },
+            { storeId: id, productId: product.id, attributeValues: { size: "42" }, stockQuantity: 0 },
+          ],
+        });
+        await saveDeliveryMethod(owner, id, { type: "store_delivery", nameAr: "توصيل المتجر", active: true, cities: [{ cityId: city.id, fee: "5000" }] });
+        await saveDeliveryMethod(owner, id, { type: "pickup", nameAr: "استلام من المتجر", active: true, cities: [] });
+        return { productId: product.id, cityNameAr: city.nameAr };
+      }
       case "suspend":
         await unscopedDb.store.update({ where: { id: await storeId() }, data: { status: "suspended" } });
         return { ok: true };

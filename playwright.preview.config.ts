@@ -10,6 +10,6 @@ import base from "./playwright.config";
 export default defineConfig({
   ...base,
   testIgnore: undefined,
-  testMatch: ["store-request.spec.ts", "sessions.spec.ts", "store-settings.spec.ts", "catalog.spec.ts", "preview/**/*.spec.ts"],
+  testMatch: ["store-request.spec.ts", "sessions.spec.ts", "store-settings.spec.ts", "catalog.spec.ts", "ordering.spec.ts", "preview/**/*.spec.ts"],
   outputDir: "test-results/preview",
 });

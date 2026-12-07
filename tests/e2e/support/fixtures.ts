@@ -53,6 +53,7 @@ export function createOwnerWithActiveStore(): TestOwner {
 
 export const approveRequest = (slug: string) => runFixture("approve", { slug });
 export const rejectRequest = (slug: string, reason: string) => runFixture("reject", { slug, reason });
+export const addShopData = (slug: string) => runFixture<{ productId: string; cityNameAr: string }>("shop", { slug });
 export const suspendStore = (slug: string) => runFixture("suspend", { slug });
 /** A support-role platform user with a password that needs no change, created through the server functions. */
 export function createSupportUser(): { identifier: string; password: string } {
