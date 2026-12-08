@@ -219,7 +219,32 @@
     "tempPassword": "كلمة المرور المؤقتة (أرسلها للمالك، وعليه تغييرها عند الدخول):",
     "deactivateAccount": "تعطيل",
     "reactivateAccount": "إعادة التفعيل",
-    "deactivateConfirm": "تعطيل {name}؟ لن يستطيع الدخول حتى يُعاد تفعيله."
+    "deactivateConfirm": "تعطيل {name}؟ لن يستطيع الدخول حتى يُعاد تفعيله.",
+    "audit": "سجل التدقيق",
+    "auditStore": "رابط المتجر أو معرّفه",
+    "auditUser": "بريد المستخدم أو هاتفه أو معرّفه",
+    "auditAction": "الإجراء",
+    "auditAllActions": "كل الإجراءات",
+    "auditFrom": "من",
+    "auditTo": "إلى",
+    "auditEmpty": "لا توجد سجلات مطابقة.",
+    "auditDetails": "قبل / بعد",
+    "auditMore": "سجلات أقدم",
+    "viewAsOwner": "عرض لوحة التحكم (للقراءة فقط)",
+    "viewBanner": "أنت تعرض {store} بصفة الدعم: للقراءة فقط، وهذه الزيارة مسجّلة.",
+    "exitView": "العودة إلى المتجر",
+    "viewTabs": "أقسام المتجر",
+    "viewTab": {
+      "orders": "الطلبات",
+      "products": "المنتجات",
+      "offers": "العروض",
+      "settings": "الإعدادات"
+    },
+    "emailLabel": "البريد",
+    "addressLabel": "العنوان",
+    "languageLabel": "لغة المتجر",
+    "deliveryLabel": "التوصيل",
+    "inactive": "غير مفعّل"
   },
   "storefront": {
     "comingSoonTitle": "قريباً",
