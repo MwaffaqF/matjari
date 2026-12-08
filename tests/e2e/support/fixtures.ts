@@ -65,6 +65,14 @@ export function createSupportUser(): { identifier: string; password: string } {
   return user;
 }
 
+/** A platform admin with a password that needs no change. */
+export function createAdminUser(): { identifier: string; password: string } {
+  const tag = randomUUID().slice(0, 8);
+  const user = { identifier: `admin-${tag}@example.test`, password: "secret123" };
+  runFixture("admin-user", { ...user, name: `Admin ${tag}` });
+  return user;
+}
+
 export const resetPassword = (identifier: string) =>
   runFixture<{ password: string }>("reset-password", { identifier }).password;
 

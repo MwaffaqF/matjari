@@ -13,6 +13,8 @@ import { SettingsError, type SettingsErrorCode } from "@/server/stores/settings"
 import { OrderError, type OrderErrorCode } from "@/server/shop/orders";
 import { ManageOrderError, type ManageOrderErrorCode } from "@/server/orders/manage";
 import { OfferError, type OfferErrorCode } from "@/server/offers/offers";
+import { AdminStoreError, type AdminStoreErrorCode } from "@/server/admin/stores";
+import { AccountError, type AccountErrorCode } from "@/server/admin/accounts";
 
 export type { ErrorKey };
 
@@ -100,6 +102,21 @@ export const OFFER_ERROR_KEYS: Record<OfferErrorCode, ErrorKey> = {
   overlaps: "offer_overlaps",
 };
 
+export const ADMIN_STORE_ERROR_KEYS: Record<AdminStoreErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  invalid_transition: "invalid_transition",
+  reason_required: "reason_required",
+  plan_invalid: "invalid_input",
+  feature_invalid: "invalid_input",
+  date_invalid: "expiry_invalid",
+};
+
+export const ACCOUNT_ERROR_KEYS: Record<AccountErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  cannot_change_self: "account_cannot_change_self",
+  cannot_change_admin: "account_cannot_change_admin",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -120,6 +137,8 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof OrderError) return ORDER_ERROR_KEYS[error.code];
   if (error instanceof ManageOrderError) return MANAGE_ORDER_ERROR_KEYS[error.code];
   if (error instanceof OfferError) return OFFER_ERROR_KEYS[error.code];
+  if (error instanceof AdminStoreError) return ADMIN_STORE_ERROR_KEYS[error.code];
+  if (error instanceof AccountError) return ACCOUNT_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

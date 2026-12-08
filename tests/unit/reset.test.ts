@@ -39,6 +39,19 @@ describe("resetPasswordBySupport", () => {
     await expect(resetPasswordBySupport(supportId, ownerId)).rejects.toMatchObject({ code: "forbidden" });
   });
 
+  it("support cannot reset admin or support accounts; admins cannot reset admins or themselves", async () => {
+    const admin = await unscopedDb.user.create({ data: { name: "admin", email: "admin@x.test", passwordHash: "old", platformRole: "admin" } });
+    const support2 = await unscopedDb.user.create({ data: { name: "support2", email: "support2@x.test", passwordHash: "old", platformRole: "support" } });
+    const admin2 = await unscopedDb.user.create({ data: { name: "admin2", email: "admin2@x.test", passwordHash: "old", platformRole: "admin" } });
+    await expect(resetPasswordBySupport(supportId, admin.id)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(resetPasswordBySupport(supportId, support2.id)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(resetPasswordBySupport(supportId, supportId)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(resetPasswordBySupport(admin.id, admin2.id)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(resetPasswordBySupport(admin.id, admin.id)).rejects.toMatchObject({ code: "forbidden" });
+    expect(await resetPasswordBySupport(admin.id, support2.id)).toHaveLength(10);
+    expect((await unscopedDb.user.findUniqueOrThrow({ where: { id: admin2.id } })).passwordHash).toBe("old");
+  });
+
   it("an unknown target throws", async () => {
     await expect(resetPasswordBySupport(supportId, "nope")).rejects.toThrow();
   });

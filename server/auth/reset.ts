@@ -27,6 +27,11 @@ export async function resetPasswordBySupport(actorId: string, userId: string): P
   }
   const target = await unscopedDb.user.findUnique({ where: { id: userId } });
   if (!target) throw new Error("user not found");
+  // Support only resets merchant accounts; admins also reset support accounts. No one resets an
+  // admin here (that would hand over the admin account), nor their own password.
+  if (target.id === actor.id || target.platformRole === "admin" || (target.platformRole === "support" && actor.platformRole !== "admin")) {
+    throw new AuthError("forbidden");
+  }
 
   const temp = generateTempPassword();
   const passwordHash = await hashPassword(temp);
