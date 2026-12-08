@@ -120,7 +120,7 @@ export function CartButton({ href }: { href: string }) {
     >
       <ShoppingBag className="size-5" aria-hidden />
       {count > 0 ? (
-        <span className="absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--store-brand)] px-1 text-xs font-bold text-[var(--store-on-brand)] dark:bg-[var(--store-brand-dark)] dark:text-[var(--store-on-brand-dark)]">
+        <span className="absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--store-accent)] text-[var(--store-on-accent)] dark:bg-[var(--store-accent-dark)] dark:text-[var(--store-on-accent-dark)] px-1 text-xs font-bold">
           {count}
         </span>
       ) : null}

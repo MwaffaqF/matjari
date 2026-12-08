@@ -42,6 +42,7 @@ export const storePatchSchema = z
     logoUrl: z.string().max(500).nullable(),
     coverUrl: z.string().max(500).nullable(),
     primaryColor: z.string().regex(HEX_COLOR).nullable(),
+    accentColor: z.string().regex(HEX_COLOR).nullable(),
     defaultLocale: z.enum(["ar", "en"]),
     contactPhone: z.string().nullable(),
     whatsappNumber: z.string().nullable(),

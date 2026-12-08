@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { FormState } from "@/lib/form-state";
-import { BRAND_PRESETS, DEFAULT_STORE_BRAND, HEX_COLOR, deriveBrandPalette } from "@/server/lib/color";
+import { ACCENT_PRESETS, BRAND_PRESETS, DEFAULT_STORE_ACCENT, DEFAULT_STORE_BRAND, HEX_COLOR, deriveBrandPalette } from "@/server/lib/color";
 import { SaveStatus } from "./save-status";
 
 export type IdentityValues = {
@@ -21,6 +21,7 @@ export type IdentityValues = {
   descriptionAr: string;
   descriptionEn: string;
   primaryColor: string | null;
+  accentColor: string | null;
   defaultLocale: "ar" | "en";
   logoUrl: string | null;
   coverUrl: string | null;
@@ -32,8 +33,10 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
   const [color, setColor] = useState(values.primaryColor ?? DEFAULT_STORE_BRAND);
   const [name, setName] = useState(values.nameAr);
   const [logo, setLogo] = useState(values.logoUrl);
+  const [accent, setAccent] = useState(values.accentColor ?? DEFAULT_STORE_ACCENT);
   const valid = HEX_COLOR.test(color);
-  const palette = deriveBrandPalette(valid ? color : DEFAULT_STORE_BRAND);
+  const accentValid = HEX_COLOR.test(accent);
+  const palette = deriveBrandPalette(valid ? color : DEFAULT_STORE_BRAND, accentValid ? accent : DEFAULT_STORE_ACCENT);
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
@@ -53,70 +56,58 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
       <ImagePicker kind="logo" name="logoUrl" label={t("logo")} hint={t("logoHint")} initialUrl={values.logoUrl} onChange={setLogo} />
       <ImagePicker kind="cover" name="coverUrl" label={t("cover")} hint={t("coverHint")} initialUrl={values.coverUrl} shape="wide" />
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium">{t("brandColor")}</legend>
-        <div className="grid grid-cols-4 gap-3">
-          {BRAND_PRESETS.map((p) => {
-            const selected = color.toUpperCase() === p.hex;
-            return (
-              <button
-                key={p.key}
-                type="button"
-                onClick={() => setColor(p.hex)}
-                aria-pressed={selected}
-                className="flex flex-col items-center gap-1 rounded-md p-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  className="flex size-11 items-center justify-center rounded-full border"
-                  style={{ backgroundColor: p.hex, color: deriveBrandPalette(p.hex).light.onBrand }}
-                >
-                  {selected ? <Check aria-hidden className="size-5" /> : null}
-                </span>
-                {t(`presets.${p.key}`)}
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex items-center gap-3">
-          <input
-            type="color"
-            aria-label={t("customColor")}
-            value={valid ? color : DEFAULT_STORE_BRAND}
-            onChange={(e) => setColor(e.target.value.toUpperCase())}
-            className="h-11 w-14 cursor-pointer rounded-md border border-input bg-card"
-          />
-          <Input
-            name="primaryColor"
-            dir="ltr"
-            aria-label={t("customColor")}
-            aria-invalid={!valid}
-            value={color}
-            onChange={(e) => setColor(e.target.value.trim())}
-            maxLength={7}
-            className="max-w-36 font-mono"
-          />
-        </div>
-      </fieldset>
+      <ColorChooser
+        name="primaryColor"
+        legend={t("brandColor")}
+        hint={t("brandColorHint")}
+        presets={BRAND_PRESETS.map((p) => ({ hex: p.hex, label: t(`presets.${p.key}`) }))}
+        value={color}
+        fallback={DEFAULT_STORE_BRAND}
+        onChange={setColor}
+        customLabel={t("customColor")}
+      />
+      <ColorChooser
+        name="accentColor"
+        legend={t("accentColor")}
+        hint={t("accentColorHint")}
+        presets={ACCENT_PRESETS.map((p) => ({ hex: p.hex, label: t(`accentPresets.${p.key}`) }))}
+        value={accent}
+        fallback={DEFAULT_STORE_ACCENT}
+        onChange={setAccent}
+        customLabel={t("customAccent")}
+      />
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t("preview")}</span>
-        <div className="grid grid-cols-2 gap-3">
-          {(["light", "dark"] as const).map((mode) => (
-            <div key={mode} className="overflow-hidden rounded-lg border" style={{ backgroundColor: mode === "light" ? "#FFFFFF" : "#141414" }}>
-              <div className="flex items-center gap-2 p-3" style={{ backgroundColor: palette[mode].brand, color: palette[mode].onBrand }}>
-                {logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- uploaded logo preview
-                  <img src={logo} alt="" className="size-7 rounded-md bg-white object-cover" />
-                ) : (
-                  <span className="flex size-7 items-center justify-center rounded-full bg-black/15 text-sm font-bold">{name.trim().charAt(0) || "؟"}</span>
-                )}
-                <span className="truncate text-sm font-bold">{name || t("nameAr")}</span>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["light", "dark"] as const).map((mode) => {
+            const p = palette[mode];
+            return (
+              <div key={mode} className="overflow-hidden rounded-lg border" style={{ backgroundColor: palette.surfaces[mode].page }} data-testid={`preview-${mode}`}>
+                <div className="flex items-center gap-2 p-3" style={{ backgroundColor: p.header, color: p.onHeader }}>
+                  {logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- uploaded logo preview
+                    <img src={logo} alt="" className="size-7 rounded-md bg-white object-cover" />
+                  ) : (
+                    <span className="flex size-7 items-center justify-center rounded-full bg-black/15 text-sm font-bold">{name.trim().charAt(0) || "؟"}</span>
+                  )}
+                  <span className="truncate text-sm font-bold">{name || t("nameAr")}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 p-3" style={{ color: palette.surfaces[mode].foreground }}>
+                  <span className="rounded-full px-3 py-1 text-xs font-medium" style={{ backgroundColor: p.accent, color: p.onAccent }}>
+                    {t("previewChip")}
+                  </span>
+                  <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{ backgroundColor: p.accent, color: p.onAccent }} dir="ltr">
+                    -20%
+                  </span>
+                  <span className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ backgroundColor: p.brand, color: p.onBrand }}>
+                    {t("previewButton")}
+                  </span>
+                  <span className="w-full text-xs opacity-80">{t(mode === "light" ? "previewLight" : "previewDark")}</span>
+                </div>
               </div>
-              <p className="p-2 text-xs" style={{ color: mode === "light" ? "#1A1A1A" : "#F2F2F2" }}>
-                {t(mode === "light" ? "previewLight" : "previewDark")}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -131,5 +122,75 @@ export function IdentityForm({ values, action }: { values: IdentityValues; actio
       <SaveStatus ok={state?.ok} />
       <SubmitButton pending={pending}>{t("save")}</SubmitButton>
     </form>
+  );
+}
+
+/** Preset swatches plus a custom colour (picker and hex field) for one store colour. */
+function ColorChooser({
+  name,
+  legend,
+  hint,
+  presets,
+  value,
+  fallback,
+  onChange,
+  customLabel,
+}: {
+  name: string;
+  legend: string;
+  hint: string;
+  presets: { hex: string; label: string }[];
+  value: string;
+  fallback: string;
+  onChange: (hex: string) => void;
+  customLabel: string;
+}) {
+  const valid = HEX_COLOR.test(value);
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-sm font-medium">{legend}</legend>
+      <p className="text-sm text-muted-foreground">{hint}</p>
+      <div className="grid grid-cols-4 gap-3">
+        {presets.map((p) => {
+          const selected = value.toUpperCase() === p.hex;
+          return (
+            <button
+              key={p.hex}
+              type="button"
+              onClick={() => onChange(p.hex)}
+              aria-pressed={selected}
+              className="flex flex-col items-center gap-1 rounded-md p-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span
+                className="flex size-11 items-center justify-center rounded-full border border-black/10 ring-offset-2 ring-offset-background dark:border-white/20"
+                style={{ backgroundColor: p.hex, color: deriveBrandPalette(p.hex).light.onBrand, boxShadow: selected ? "0 0 0 3px var(--ring)" : undefined }}
+              >
+                {selected ? <Check aria-hidden className="size-5" /> : null}
+              </span>
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          type="color"
+          aria-label={customLabel}
+          value={valid ? value : fallback}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="h-11 w-14 cursor-pointer rounded-md border border-input bg-card p-1"
+        />
+        <Input
+          name={name}
+          dir="ltr"
+          aria-label={customLabel}
+          aria-invalid={!valid}
+          value={value}
+          onChange={(e) => onChange(e.target.value.trim())}
+          maxLength={7}
+          className="max-w-36 font-mono"
+        />
+      </div>
+    </fieldset>
   );
 }

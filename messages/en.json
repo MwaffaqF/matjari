@@ -512,7 +512,23 @@
     "sendWhatsapp": "Send on WhatsApp",
     "staffInvite": "Hi {name}, you've been added to manage {store} on Matjari.\nLogin link: {url}\nUsername: {identifier}\nTemporary password: {password}",
     "staffInviteExisting": "Hi {name}, you've been added to manage {store} on Matjari.\nLog in with your account at: {url}",
-    "done": "Done"
+    "done": "Done",
+    "brandColorHint": "Used for the header and buttons. In dark mode it becomes a deep shade with softer buttons, so it never glares.",
+    "accentColor": "Accent colour",
+    "accentColorHint": "Used for offer badges, the cart count, the selected category and offer banners.",
+    "customAccent": "Custom accent colour",
+    "accentPresets": {
+      "gold": "Gold",
+      "coral": "Coral",
+      "mint": "Mint",
+      "sky": "Sky",
+      "lavender": "Lavender",
+      "pink": "Pink",
+      "lime": "Lime",
+      "sand": "Sand"
+    },
+    "previewChip": "All",
+    "previewButton": "Add to cart"
   },
   "catalog": {
     "products": "Products",

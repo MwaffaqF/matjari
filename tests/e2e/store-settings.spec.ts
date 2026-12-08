@@ -15,6 +15,8 @@ test("owner brands the store, adds contact and delivery; the storefront shows it
   await page.locator('input[type="file"]').first().setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: logo });
   await expect(page.getByRole("button", { name: "تغيير الصورة" }).first()).toBeVisible();
   await page.getByRole("button", { name: "كحلي" }).click();
+  await page.getByRole("button", { name: "مرجاني" }).click();
+  await expect(page.getByLabel("لون مميّز مخصص").last()).toHaveValue("#F0785A");
   await page.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("تم الحفظ")).toBeVisible();
 
@@ -52,6 +54,19 @@ test("owner brands the store, adds contact and delivery; the storefront shows it
     .toBe(512);
   const bg = await page.locator("header").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe("rgb(30, 58, 95)");
+  const accent = await page.locator("[style*='--store-accent']").first().evaluate((el) => getComputedStyle(el).getPropertyValue("--store-accent").trim());
+  expect(accent).toBe("#F0785A");
+  // Dark mode: the header becomes a deep navy, not a bright block.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect
+    .poll(() => page.locator("header").first().evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe("rgb(30, 58, 95)");
+  const darkBg = await page.locator("header").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [r, g, b] = darkBg.match(/\d+/g)!.map(Number);
+  expect(Math.max(r, g, b)).toBeLessThan(80);
+  expect(b).toBeGreaterThan(r); // still navy
+  await page.emulateMedia({ colorScheme: "light" });
   await page.getByRole("link", { name: "عن المتجر" }).click();
   await expect(page.getByRole("link", { name: "واتساب" })).toHaveAttribute("href", /wa\.me\/963944123456/);
   await expect(page.getByRole("link", { name: "إنستغرام" })).toHaveAttribute("href", "https://instagram.com/shoes.ali");
