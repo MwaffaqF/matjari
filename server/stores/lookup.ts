@@ -56,7 +56,7 @@ export function toPublicStore(store: Store): PublicStore {
     descriptionEn: store.descriptionEn,
     logoUrl: store.logoUrl,
     coverUrl: store.coverUrl,
-    palette: deriveBrandPalette(store.primaryColor ?? DEFAULT_STORE_BRAND),
+    palette: deriveBrandPalette(store.primaryColor ?? DEFAULT_STORE_BRAND, store.accentColor),
     contactPhone: store.contactPhone,
     whatsappNumber: store.whatsappNumber,
     email: store.email,

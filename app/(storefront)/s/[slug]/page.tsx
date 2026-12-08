@@ -54,7 +54,7 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
   const chip = (active: boolean) =>
     "flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm " +
     (active
-      ? "border-transparent bg-[var(--store-brand)] text-[var(--store-on-brand)] dark:bg-[var(--store-brand-dark)] dark:text-[var(--store-on-brand-dark)]"
+      ? "border-transparent bg-[var(--store-accent)] text-[var(--store-on-accent)] dark:bg-[var(--store-accent-dark)] dark:text-[var(--store-on-accent-dark)]"
       : "bg-card");
 
   return (
@@ -62,7 +62,7 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
       {banners.length > 0 ? (
         <section aria-label={t("offers")} className="-mx-4 mb-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
           {banners.map((b) => (
-            <div key={b.id} className="relative flex min-h-28 w-[85%] max-w-md shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl bg-accent p-4 text-accent-foreground" data-testid="offer-banner">
+            <div key={b.id} className="relative flex min-h-28 w-[85%] max-w-md shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl bg-[var(--store-accent)] text-[var(--store-on-accent)] dark:bg-[var(--store-accent-dark)] dark:text-[var(--store-on-accent-dark)] p-4" data-testid="offer-banner">
               {b.bannerUrl ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element -- store image on the storage host */}

@@ -33,6 +33,7 @@ export async function saveIdentityAction(formData: FormData): Promise<FormState>
         descriptionAr: text(formData, "descriptionAr"),
         descriptionEn: text(formData, "descriptionEn"),
         primaryColor: text(formData, "primaryColor") || null,
+        accentColor: text(formData, "accentColor") || null,
         defaultLocale: text(formData, "defaultLocale") as "ar" | "en",
         logoUrl: text(formData, "logoUrl") || null,
         coverUrl: text(formData, "coverUrl") || null,

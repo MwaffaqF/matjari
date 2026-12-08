@@ -7,6 +7,21 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { localized } from "@/server/lib/localized";
 import type { PublicStore } from "@/server/stores/lookup";
 
+/**
+ * The store's tinted neutrals replace the site's own for everything inside the storefront
+ * (page, cards, muted areas, borders, text), in light and dark mode.
+ */
+const SURFACE_CLASSES = [
+  "[--background:var(--sf-page-light)] dark:[--background:var(--sf-page-dark)]",
+  "[--card:var(--sf-card-light)] dark:[--card:var(--sf-card-dark)]",
+  "[--muted:var(--sf-muted-light)] dark:[--muted:var(--sf-muted-dark)]",
+  "[--border:var(--sf-border-light)] dark:[--border:var(--sf-border-dark)]",
+  "[--input:var(--sf-input-light)] dark:[--input:var(--sf-input-dark)]",
+  "[--foreground:var(--sf-foreground-light)] dark:[--foreground:var(--sf-foreground-dark)]",
+  "[--card-foreground:var(--sf-foreground-light)] dark:[--card-foreground:var(--sf-foreground-dark)]",
+  "[--muted-foreground:var(--sf-mutedForeground-light)] dark:[--muted-foreground:var(--sf-mutedForeground-dark)]",
+].join(" ");
+
 /** Storefront frame in the store's own colours: brand header (cover or colour band), content, footer. */
 export async function StoreShell({
   store,
@@ -30,12 +45,25 @@ export async function StoreShell({
     "--store-on-brand": store.palette.light.onBrand,
     "--store-brand-dark": store.palette.dark.brand,
     "--store-on-brand-dark": store.palette.dark.onBrand,
+    "--store-header": store.palette.light.header,
+    "--store-on-header": store.palette.light.onHeader,
+    "--store-header-dark": store.palette.dark.header,
+    "--store-on-header-dark": store.palette.dark.onHeader,
+    "--store-accent": store.palette.light.accent,
+    "--store-on-accent": store.palette.light.onAccent,
+    "--store-accent-dark": store.palette.dark.accent,
+    "--store-on-accent-dark": store.palette.dark.onAccent,
+    ...Object.fromEntries(
+      (["light", "dark"] as const).flatMap((mode) =>
+        Object.entries(store.palette.surfaces[mode]).map(([k, v]) => [`--sf-${k}-${mode}`, v]),
+      ),
+    ),
   } as CSSProperties;
 
   return (
     <CartProvider slug={store.slug}>
-    <div className="flex min-h-dvh flex-col" style={vars}>
-      <header className="bg-[var(--store-brand)] text-[var(--store-on-brand)] dark:bg-[var(--store-brand-dark)] dark:text-[var(--store-on-brand-dark)]">
+    <div className={`flex min-h-dvh flex-col bg-background text-foreground ${SURFACE_CLASSES}`} style={vars}>
+      <header className="bg-[var(--store-header)] text-[var(--store-on-header)] dark:bg-[var(--store-header-dark)] dark:text-[var(--store-on-header-dark)]">
         {store.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- store-uploaded image on the storage host
           <img src={store.coverUrl} alt="" className="h-36 w-full object-cover sm:h-48" />

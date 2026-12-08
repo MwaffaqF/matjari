@@ -512,7 +512,23 @@
     "sendWhatsapp": "إرسال عبر واتساب",
     "staffInvite": "مرحباً {name}، تمت إضافتك لإدارة متجر {store} على Matjari.\nرابط الدخول: {url}\nاسم المستخدم: {identifier}\nكلمة المرور المؤقتة: {password}",
     "staffInviteExisting": "مرحباً {name}، تمت إضافتك لإدارة متجر {store} على Matjari.\nادخل بحسابك من: {url}",
-    "done": "تم"
+    "done": "تم",
+    "brandColorHint": "للترويسة والأزرار. في الوضع الداكن يصبح درجة عميقة مع أزرار أهدأ، فلا يكون مزعجًا للعين.",
+    "accentColor": "اللون المميّز",
+    "accentColorHint": "لشارات العروض، وعدد السلة، والتصنيف المختار، ولافتات العروض.",
+    "customAccent": "لون مميّز مخصص",
+    "accentPresets": {
+      "gold": "ذهبي",
+      "coral": "مرجاني",
+      "mint": "نعناعي",
+      "sky": "سماوي",
+      "lavender": "خزامى",
+      "pink": "زهري",
+      "lime": "ليموني",
+      "sand": "رملي"
+    },
+    "previewChip": "الكل",
+    "previewButton": "أضف إلى السلة"
   },
   "catalog": {
     "products": "المنتجات",
