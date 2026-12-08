@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 {t("overview")}
               </Link>
             </li>
-            {(user.platformRole === "admin" ? (["requests", "stores", "accounts", "audit"] as const) : (["requests", "stores", "accounts"] as const)).map((key) => (
+            {(user.platformRole === "admin" ? (["requests", "stores", "accounts", "audit", "settings"] as const) : (["requests", "stores", "accounts"] as const)).map((key) => (
               <li key={key}>
                 <Link href={sectionPath("admin", `/${key}`)} className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
                   {t(key)}

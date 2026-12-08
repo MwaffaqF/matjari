@@ -244,7 +244,84 @@
     "addressLabel": "Address",
     "languageLabel": "Store language",
     "deliveryLabel": "Delivery",
-    "inactive": "inactive"
+    "inactive": "inactive",
+    "settings": "Platform settings",
+    "save": "Save",
+    "add": "Add",
+    "delete": "Delete",
+    "savedShort": "Saved.",
+    "settingsSections": {
+      "plans": {
+        "title": "Plans and add-ons",
+        "body": "What each plan includes, staff limits, the default plan, and add-on names."
+      },
+      "product-types": {
+        "title": "Product types",
+        "body": "Templates and their fields (sizes, colours, specifications)."
+      },
+      "locations": {
+        "title": "Countries and cities",
+        "body": "Where stores can open, phone codes, allowed currencies and cities."
+      },
+      "currencies": {
+        "title": "Currencies",
+        "body": "Codes, names, symbols and decimal places."
+      }
+    },
+    "supportWhatsapp": "Support WhatsApp number",
+    "supportWhatsappHint": "Shown to merchants waiting for approval. Leave empty to hide it.",
+    "backToSettings": "← Platform settings",
+    "refKey": "Key (Latin letters, cannot change)",
+    "nameArLabel": "Name in Arabic",
+    "nameEnLabel": "Name in English",
+    "staffLimit": "Staff accounts (owner included)",
+    "planFeatures": "Included features",
+    "defaultPlan": "Default plan for new stores",
+    "addPlan": "Add plan",
+    "newPlan": "New plan",
+    "addOnsTitle": "Add-ons",
+    "addOnsHint": "A feature with an add-on name can be turned on for single stores from their admin page.",
+    "notAnAddOn": "not offered as an add-on yet",
+    "makeAddOn": "Offer as add-on",
+    "typeCounts": "{attributes} fields · {products} products",
+    "newProductType": "New product type",
+    "backToProductTypes": "← Product types",
+    "sortOrder": "Order",
+    "attrKind": "Type",
+    "attrKinds": {
+      "text": "Text",
+      "number": "Number",
+      "select": "One choice",
+      "multi_select": "Several choices",
+      "color": "Colour"
+    },
+    "attrOptions": "Choices, one per line: Arabic | English",
+    "attrIsVariant": "Creates options with their own stock (size, colour)",
+    "attrRequired": "Required",
+    "addAttribute": "Add field",
+    "newAttribute": "New field",
+    "attrWarning": "{count} products use this type. Renaming choices is safe; removing a choice or a field hides it on products that used it.",
+    "attrDeleteConfirm": "Delete this field? Products keep their values but they will no longer show.",
+    "isoCode": "Country code (2 letters)",
+    "phoneCode": "Phone code",
+    "allowedCurrencies": "Currencies stores may use",
+    "enabledLabel": "Enabled",
+    "citiesLink": "{count} cities",
+    "storesCount": "{count} stores",
+    "newCountry": "New country",
+    "backToLocations": "← Countries",
+    "citiesOf": "Cities of {country}",
+    "newCity": "New city",
+    "currencyCode": "Code (3 letters)",
+    "symbolAr": "Arabic symbol",
+    "symbolEn": "English symbol",
+    "decimals": "Decimal places",
+    "symbolPosition": "Symbol position",
+    "symbolAfter": "After the amount",
+    "symbolBefore": "Before the amount",
+    "decimalsLockedHint": "Used by {count} stores: decimal places can no longer change.",
+    "currenciesHint": "Which countries allow a currency is set on each country.",
+    "newCurrency": "New currency"
   },
   "storefront": {
     "comingSoonTitle": "Coming soon",
@@ -327,7 +404,12 @@
     "offer_overlaps": "Some items are now in another offer for the same dates. Edit this offer to choose what to do with them.",
     "expiry_invalid": "The end date must be in the future.",
     "account_cannot_change_self": "You can't change your own account here.",
-    "account_cannot_change_admin": "Admin accounts can't be changed here."
+    "account_cannot_change_admin": "Admin accounts can't be changed here.",
+    "ref_key_taken": "This key or name is already used.",
+    "ref_key_invalid": "Enter a valid key: Latin lowercase letters, digits and _ (codes: 2 or 3 capital letters).",
+    "ref_default_required": "One plan must stay the default: make another plan the default instead.",
+    "ref_decimals_locked": "Stores already use this currency, so its decimal places can't change.",
+    "ref_options_required": "Add at least one choice, one per line."
   },
   "settings": {
     "title": "Store settings",

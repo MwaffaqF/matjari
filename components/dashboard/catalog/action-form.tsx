@@ -12,6 +12,7 @@ export function ActionForm({
   children,
   className,
   confirmMessage,
+  successMessage,
 }: {
   action: (fd: FormData) => Promise<FormState>;
   fields: Record<string, string>;
@@ -19,8 +20,11 @@ export function ActionForm({
   className?: string;
   /** Asks before submitting (destructive actions). */
   confirmMessage?: string;
+  /** Shown after a successful submit (forms that stay on the page). */
+  successMessage?: string;
 }) {
   const [error, setError] = useState<ErrorKey>();
+  const [saved, setSaved] = useState(false);
   const [pending, start] = useTransition();
   return (
     <form
@@ -33,6 +37,7 @@ export function ActionForm({
         start(async () => {
           const res = await action(fd);
           setError(res?.error);
+          setSaved(Boolean(res?.ok));
         });
       }}
     >
@@ -41,6 +46,11 @@ export function ActionForm({
       ))}
       {children}
       <FormError error={error} />
+      {saved && successMessage ? (
+        <p role="status" className="text-sm text-link">
+          {successMessage}
+        </p>
+      ) : null}
     </form>
   );
 }

@@ -166,7 +166,7 @@ export async function setStoreAddOn(adminId: string, storeId: string, input: z.i
 }
 
 export async function listPlans() {
-  return unscopedDb.plan.findMany({ orderBy: [{ isDefault: "desc" }, { nameEn: "asc" }], select: { id: true, key: true, nameAr: true, nameEn: true, features: true, staffLimit: true } });
+  return unscopedDb.plan.findMany({ orderBy: [{ isDefault: "desc" }, { nameEn: "asc" }], select: { id: true, key: true, nameAr: true, nameEn: true, features: true, staffLimit: true, isDefault: true } });
 }
 
 export async function listAddOns() {

@@ -244,7 +244,84 @@
     "addressLabel": "العنوان",
     "languageLabel": "لغة المتجر",
     "deliveryLabel": "التوصيل",
-    "inactive": "غير مفعّل"
+    "inactive": "غير مفعّل",
+    "settings": "إعدادات المنصة",
+    "save": "حفظ",
+    "add": "إضافة",
+    "delete": "حذف",
+    "savedShort": "تم الحفظ.",
+    "settingsSections": {
+      "plans": {
+        "title": "الباقات والإضافات",
+        "body": "ما تشمله كل باقة، حدود الموظفين، الباقة الافتراضية، وأسماء الإضافات."
+      },
+      "product-types": {
+        "title": "أنواع المنتجات",
+        "body": "القوالب وحقولها (المقاسات، الألوان، المواصفات)."
+      },
+      "locations": {
+        "title": "الدول والمدن",
+        "body": "أين يمكن فتح المتاجر، رموز الهاتف، العملات المسموحة والمدن."
+      },
+      "currencies": {
+        "title": "العملات",
+        "body": "الرموز والأسماء والعلامات والخانات العشرية."
+      }
+    },
+    "supportWhatsapp": "رقم واتساب الدعم",
+    "supportWhatsappHint": "يظهر للتجار بانتظار الموافقة. اتركه فارغًا لإخفائه.",
+    "backToSettings": "→ إعدادات المنصة",
+    "refKey": "المفتاح (أحرف لاتينية، لا يتغيّر)",
+    "nameArLabel": "الاسم بالعربية",
+    "nameEnLabel": "الاسم بالإنجليزية",
+    "staffLimit": "حسابات الموظفين (مع المالك)",
+    "planFeatures": "الميزات المشمولة",
+    "defaultPlan": "الباقة الافتراضية للمتاجر الجديدة",
+    "addPlan": "إضافة باقة",
+    "newPlan": "باقة جديدة",
+    "addOnsTitle": "الإضافات",
+    "addOnsHint": "الميزة التي لها اسم إضافة يمكن تفعيلها لمتجر واحد من صفحته في لوحة الإدارة.",
+    "notAnAddOn": "غير معروضة كإضافة بعد",
+    "makeAddOn": "اعرضها كإضافة",
+    "typeCounts": "{attributes} حقل · {products} منتج",
+    "newProductType": "نوع منتج جديد",
+    "backToProductTypes": "→ أنواع المنتجات",
+    "sortOrder": "الترتيب",
+    "attrKind": "النوع",
+    "attrKinds": {
+      "text": "نص",
+      "number": "رقم",
+      "select": "اختيار واحد",
+      "multi_select": "عدة اختيارات",
+      "color": "لون"
+    },
+    "attrOptions": "الخيارات، واحد في كل سطر: عربي | إنجليزي",
+    "attrIsVariant": "ينشئ خيارات لها مخزونها (مقاس، لون)",
+    "attrRequired": "إلزامي",
+    "addAttribute": "إضافة حقل",
+    "newAttribute": "حقل جديد",
+    "attrWarning": "{count} منتج يستخدم هذا النوع. تعديل أسماء الخيارات آمن؛ حذف خيار أو حقل يخفيه من المنتجات التي استخدمته.",
+    "attrDeleteConfirm": "حذف هذا الحقل؟ تحتفظ المنتجات بقيمها لكنها لن تظهر.",
+    "isoCode": "رمز الدولة (حرفان)",
+    "phoneCode": "رمز الهاتف",
+    "allowedCurrencies": "العملات المسموحة للمتاجر",
+    "enabledLabel": "مفعّل",
+    "citiesLink": "{count} مدينة",
+    "storesCount": "{count} متجر",
+    "newCountry": "دولة جديدة",
+    "backToLocations": "→ الدول",
+    "citiesOf": "مدن {country}",
+    "newCity": "مدينة جديدة",
+    "currencyCode": "الرمز (3 أحرف)",
+    "symbolAr": "العلامة بالعربية",
+    "symbolEn": "العلامة بالإنجليزية",
+    "decimals": "الخانات العشرية",
+    "symbolPosition": "موضع العلامة",
+    "symbolAfter": "بعد المبلغ",
+    "symbolBefore": "قبل المبلغ",
+    "decimalsLockedHint": "تستخدمها {count} متاجر: لم يعد ممكنًا تغيير الخانات العشرية.",
+    "currenciesHint": "تُحدَّد الدول التي تسمح بالعملة من صفحة كل دولة.",
+    "newCurrency": "عملة جديدة"
   },
   "storefront": {
     "comingSoonTitle": "قريباً",
@@ -327,7 +404,12 @@
     "offer_overlaps": "بعض المنتجات صارت في عرض آخر في التواريخ نفسها. عدّل هذا العرض لتختار ما تفعله بها.",
     "expiry_invalid": "يجب أن يكون تاريخ الانتهاء في المستقبل.",
     "account_cannot_change_self": "لا يمكنك تعديل حسابك من هنا.",
-    "account_cannot_change_admin": "لا يمكن تعديل حسابات المشرفين من هنا."
+    "account_cannot_change_admin": "لا يمكن تعديل حسابات المشرفين من هنا.",
+    "ref_key_taken": "هذا المفتاح أو الاسم مستخدم.",
+    "ref_key_invalid": "أدخل مفتاحًا صحيحًا: أحرف لاتينية صغيرة وأرقام و_ (الرموز: حرفان أو ثلاثة أحرف كبيرة).",
+    "ref_default_required": "يجب أن تبقى باقة افتراضية: اجعل باقة أخرى هي الافتراضية بدلًا من ذلك.",
+    "ref_decimals_locked": "متاجر تستخدم هذه العملة، لذا لا يمكن تغيير خاناتها العشرية.",
+    "ref_options_required": "أضف خيارًا واحدًا على الأقل، واحدًا في كل سطر."
   },
   "settings": {
     "title": "إعدادات المتجر",
