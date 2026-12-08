@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Eye } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { StoreStatusBadge } from "@/components/admin/store-status-badge";
@@ -35,6 +35,10 @@ export default async function AdminStorePage({ params }: PageProps<"/a/stores/[i
         <StoreStatusBadge status={store.status} />
       </div>
       {!isAdmin ? <p className="text-sm text-muted-foreground">{t("readOnlyStores")}</p> : null}
+      <a href={sectionPath("admin", `/stores/${store.id}/view/orders`)} className="flex min-h-11 items-center gap-2 self-start rounded-md border bg-card px-4 text-sm font-medium hover:bg-muted">
+        <Eye aria-hidden className="size-4" />
+        {t("viewAsOwner")}
+      </a>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

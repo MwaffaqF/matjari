@@ -219,7 +219,32 @@
     "tempPassword": "Temporary password (share it with the owner; they must change it at login):",
     "deactivateAccount": "Deactivate",
     "reactivateAccount": "Reactivate",
-    "deactivateConfirm": "Deactivate {name}? They can't sign in until reactivated."
+    "deactivateConfirm": "Deactivate {name}? They can't sign in until reactivated.",
+    "audit": "Audit log",
+    "auditStore": "Store link or id",
+    "auditUser": "User email, phone or id",
+    "auditAction": "Action",
+    "auditAllActions": "All actions",
+    "auditFrom": "From",
+    "auditTo": "To",
+    "auditEmpty": "No entries match.",
+    "auditDetails": "Before / after",
+    "auditMore": "Older entries",
+    "viewAsOwner": "View the dashboard (read only)",
+    "viewBanner": "You are viewing {store} as support: read only, and this visit is recorded.",
+    "exitView": "Back to the store",
+    "viewTabs": "Store sections",
+    "viewTab": {
+      "orders": "Orders",
+      "products": "Products",
+      "offers": "Offers",
+      "settings": "Settings"
+    },
+    "emailLabel": "Email",
+    "addressLabel": "Address",
+    "languageLabel": "Store language",
+    "deliveryLabel": "Delivery",
+    "inactive": "inactive"
   },
   "storefront": {
     "comingSoonTitle": "Coming soon",

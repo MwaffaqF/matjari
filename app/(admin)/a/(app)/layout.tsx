@@ -8,7 +8,7 @@ import { requirePlatformRole } from "@/server/auth/guards";
 import { sectionPath } from "@/server/routing/urls";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requirePlatformRole("support");
+  const user = await requirePlatformRole("support");
   const t = await getTranslations("admin");
   return (
     <div className="flex min-h-dvh flex-col">
@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 {t("overview")}
               </Link>
             </li>
-            {(["requests", "stores", "accounts"] as const).map((key) => (
+            {(user.platformRole === "admin" ? (["requests", "stores", "accounts", "audit"] as const) : (["requests", "stores", "accounts"] as const)).map((key) => (
               <li key={key}>
                 <Link href={sectionPath("admin", `/${key}`)} className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
                   {t(key)}
