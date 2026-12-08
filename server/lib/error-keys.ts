@@ -15,6 +15,7 @@ import { ManageOrderError, type ManageOrderErrorCode } from "@/server/orders/man
 import { OfferError, type OfferErrorCode } from "@/server/offers/offers";
 import { AdminStoreError, type AdminStoreErrorCode } from "@/server/admin/stores";
 import { AccountError, type AccountErrorCode } from "@/server/admin/accounts";
+import { ReferenceError as RefError, type ReferenceErrorCode } from "@/server/admin/reference";
 
 export type { ErrorKey };
 
@@ -117,6 +118,16 @@ export const ACCOUNT_ERROR_KEYS: Record<AccountErrorCode, ErrorKey> = {
   cannot_change_admin: "account_cannot_change_admin",
 };
 
+export const REFERENCE_ERROR_KEYS: Record<ReferenceErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  key_taken: "ref_key_taken",
+  key_invalid: "ref_key_invalid",
+  default_required: "ref_default_required",
+  decimals_locked: "ref_decimals_locked",
+  phone_invalid: "phone_invalid",
+  options_required: "ref_options_required",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -139,6 +150,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof OfferError) return OFFER_ERROR_KEYS[error.code];
   if (error instanceof AdminStoreError) return ADMIN_STORE_ERROR_KEYS[error.code];
   if (error instanceof AccountError) return ACCOUNT_ERROR_KEYS[error.code];
+  if (error instanceof RefError) return REFERENCE_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";
