@@ -82,6 +82,7 @@ model User {
   locale             String       @default("ar")
   theme              String       @default("system")
   deactivatedAt      DateTime?
+  lastLoginAt        DateTime?
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 

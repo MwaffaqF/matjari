@@ -52,6 +52,11 @@ async function main(): Promise<unknown> {
         await unscopedDb.user.update({ where: { id: user.id }, data: { platformRole: "support" } });
         return { userId: user.id };
       }
+      case "admin-user": {
+        const user = await registerOwner({ name: args.name, identifier: args.identifier, password: args.password, countryIso: "SY" });
+        await unscopedDb.user.update({ where: { id: user.id }, data: { platformRole: "admin" } });
+        return { userId: user.id };
+      }
       case "approve":
         await approveStoreRequest(await adminId(), await storeId());
         return { ok: true };

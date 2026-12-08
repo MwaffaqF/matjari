@@ -48,5 +48,6 @@ export async function login(input: {
   }
 
   const { token, expiresAt } = await createSession(user.id);
+  await unscopedDb.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   return { user, token, expiresAt };
 }
