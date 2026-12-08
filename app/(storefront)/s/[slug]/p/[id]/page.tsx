@@ -46,6 +46,7 @@ export default async function ProductPage({ params }: PageProps<"/s/[slug]/p/[id
             currency={{ decimals: currency.decimals, symbolAr: currency.symbolAr, symbolEn: currency.symbolEn, symbolPosition: currency.symbolPosition }}
             lang={lang}
             checkoutHref={`${home}/checkout`}
+            offer={product.offer}
           />
           {description ? <p className="whitespace-pre-line text-muted-foreground">{description}</p> : null}
           {product.specs.length > 0 ? (

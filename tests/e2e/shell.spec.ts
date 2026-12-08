@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support/test";
 
 test("defaults to Arabic RTL and switches to English", async ({ page }) => {
   await page.goto("http://matjari.localhost:3000/");

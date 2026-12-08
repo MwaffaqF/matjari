@@ -1,6 +1,7 @@
 import "server-only";
 import { scopedDb } from "@/server/db/client";
 import { listAttributesByType, type AttributeDef } from "@/server/catalog/attributes";
+import { getRunningOffers, offerForProduct, publicOffer } from "@/server/offers/pricing";
 
 export type LabelPair = { ar: string; en: string | null };
 
@@ -12,9 +13,11 @@ export async function getStorefrontProduct(storeId: string, productId: string) {
     include: {
       images: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { url: true } },
       variants: { where: { active: true }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+      categories: { select: { categoryId: true } },
     },
   });
   if (!p) return null;
+  const offer = offerForProduct(await getRunningOffers(storeId), p.id, p.categories.map((c) => c.categoryId));
   const defs = (await listAttributesByType(storeId))[p.productTypeId] ?? [];
   const axisDefs = defs.filter((d) => d.isVariant);
   const variants = p.variants.map((v) => ({
@@ -47,6 +50,7 @@ export async function getStorefrontProduct(storeId: string, productId: string) {
     priceMinor: p.priceMinor,
     compareAtMinor: p.compareAtMinor,
     images: p.images.map((i) => i.url),
+    offer: publicOffer(offer),
     axes,
     variants,
     inStock: variants.length > 0 ? variants.some((v) => v.inStock) : !(p.trackStock && (p.stockQuantity ?? 0) <= 0),

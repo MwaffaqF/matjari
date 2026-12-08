@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { uploadImageAction } from "@/app/(dashboard)/d/(app)/upload-action";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
@@ -77,6 +77,12 @@ export function PhotosManager({
   // Visual "earlier" is to the start side: right in Arabic, left in English.
   const EarlierIcon = rtl ? ArrowRight : ArrowLeft;
   const LaterIcon = rtl ? ArrowLeft : ArrowRight;
+
+  // Photos chosen while the page was still loading (before this script ran) are uploaded now.
+  useEffect(() => {
+    if (input.current?.files?.length) void upload(input.current.files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border bg-card p-4" aria-busy={busy || pending}>

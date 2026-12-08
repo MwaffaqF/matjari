@@ -459,6 +459,8 @@ model OfferTarget {
   offerId    String
   categoryId String?
   productId  String?
+  /// true: this product is left out of the offer (it was moved to another offer). Always with productId.
+  excluded   Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 

@@ -12,7 +12,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { ErrorKey } from "@/lib/form-state";
 import { formatMoney, type MoneyCurrency } from "@/server/lib/money";
-import type { CartLine } from "@/server/shop/cart";
+import type { PricedCart } from "@/server/shop/cart";
 import { placeOrderAction, priceCartAction } from "@/app/(storefront)/s/[slug]/actions";
 
 type Label = { ar: string; en: string | null };
@@ -41,7 +41,7 @@ export function Checkout({
   const t = useTranslations("shop");
   const cart = useCart();
   const router = useRouter();
-  const [priced, setPriced] = useState<{ lines: CartLine[]; subtotalMinor: number } | null>(null);
+  const [priced, setPriced] = useState<PricedCart | null>(null);
   const [priceError, setPriceError] = useState<ErrorKey>();
   const [methodId, setMethodId] = useState(methods.length === 1 ? methods[0].id : "");
   const [cityId, setCityId] = useState("");
@@ -145,7 +145,10 @@ export function Checkout({
                   ) : l.status === "insufficient" ? (
                     <span className="text-xs font-medium text-destructive">{t("lineInsufficient", { count: l.available ?? 0 })}</span>
                   ) : (
-                    <span className="text-sm font-bold">{money(l.lineTotalMinor)}</span>
+                    <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                      <span className="font-bold">{money(l.lineTotalMinor)}</span>
+                      {l.offer ? <s className="text-xs text-muted-foreground">{money(l.unitPriceMinor * l.qty)}</s> : null}
+                    </span>
                   )}
                   <div className="flex items-center gap-2">
                     <div className="flex items-center rounded-md border">
@@ -240,13 +243,19 @@ export function Checkout({
               <dt>{t("subtotal")}</dt>
               <dd>{money(priced.subtotalMinor)}</dd>
             </div>
+            {priced.discountMinor > 0 ? (
+              <div className="flex justify-between text-link">
+                <dt>{t("discount")}</dt>
+                <dd data-testid="order-discount">-{money(priced.discountMinor)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between">
               <dt>{t("deliveryFee")}</dt>
               <dd>{fee === null ? "—" : fee === 0 ? t("free") : money(fee)}</dd>
             </div>
             <div className="flex justify-between border-t pt-2 text-base font-bold">
               <dt>{t("total")}</dt>
-              <dd data-testid="order-total">{money(priced.subtotalMinor + (fee ?? 0))}</dd>
+              <dd data-testid="order-total">{money(priced.itemsTotalMinor + (fee ?? 0))}</dd>
             </div>
           </dl>
         ) : null}

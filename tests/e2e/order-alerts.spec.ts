@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 import { addShopData, createOwnerWithActiveStore, loginOwner, MY, placeTestOrder } from "./support/fixtures";
 
 test("an open dashboard picks up a new order without reloading", async ({ page }) => {

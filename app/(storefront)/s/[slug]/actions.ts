@@ -4,13 +4,13 @@ import { after } from "next/server";
 import type { ErrorKey } from "@/lib/form-state";
 import { errorKeyFor } from "@/server/lib/error-keys";
 import { requestClientIp } from "@/server/lib/request-ip";
-import { priceCart, type CartItemInput, type CartLine } from "@/server/shop/cart";
+import { priceCart, type CartItemInput, type PricedCart } from "@/server/shop/cart";
 import { placeOrder, type PlaceOrderInput } from "@/server/shop/orders";
 import { notifyNewOrder } from "@/server/orders/alerts";
 import { getStorefrontStore } from "@/server/stores/lookup";
 
 /** Public: prices a cart against the store's current catalog. */
-export async function priceCartAction(slug: string, items: CartItemInput[]): Promise<{ lines: CartLine[]; subtotalMinor: number } | { error: ErrorKey }> {
+export async function priceCartAction(slug: string, items: CartItemInput[]): Promise<PricedCart | { error: ErrorKey }> {
   try {
     const lookup = await getStorefrontStore(slug);
     if (lookup.state !== "active") return { error: "store_unavailable" };
