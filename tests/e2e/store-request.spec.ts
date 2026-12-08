@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 import {
   ADMIN,
   MY,
@@ -178,5 +178,6 @@ test("the whole flow works in English", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Main menu" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sara's Store" })).toBeVisible();
   await page.goto(`${MY}/offers`);
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Offers" })).toBeVisible();
+  await expect(page.getByText("No offers yet")).toBeVisible();
 });

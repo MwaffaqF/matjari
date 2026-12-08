@@ -166,7 +166,9 @@
     "backToStore": "Back to the store",
     "allProducts": "All",
     "categoriesNav": "Categories",
-    "soldOut": "Sold out"
+    "soldOut": "Sold out",
+    "offers": "Offers",
+    "offerEnds": "Until {date}"
   },
   "errors": {
     "identifier_taken": "This phone or email is already registered",
@@ -216,7 +218,12 @@
     "delivery_invalid": "Choose how you want to receive your order.",
     "address_required": "Enter your address details.",
     "order_changed": "This order was just updated by someone else. Reload and try again.",
-    "cancel_reason_required": "Write the reason for cancelling."
+    "cancel_reason_required": "Write the reason for cancelling.",
+    "offers_not_in_plan": "Offers are not included in your store's plan.",
+    "offer_value_invalid": "Enter a discount: a percent from 1 to 100, or an amount above zero.",
+    "offer_dates_invalid": "Check the dates: the end must be after the start and in the future.",
+    "offer_targets_invalid": "Choose at least one category or product.",
+    "offer_overlaps": "Some items are now in another offer for the same dates. Edit this offer to choose what to do with them."
   },
   "settings": {
     "title": "Store settings",
@@ -469,7 +476,8 @@
     "totalIs": "Total: {total}",
     "nextSteps": "Message the store to continue your order, or the store will contact you on {phone}.",
     "messageStore": "Message the store on WhatsApp",
-    "whatsappOrderMessage": "Hello {store}, I placed order #{number}."
+    "whatsappOrderMessage": "Hello {store}, I placed order #{number}.",
+    "discount": "Discount"
   },
   "orders": {
     "title": "Orders",
@@ -543,5 +551,73 @@
     "test": "Send a test",
     "testSent": "Sent. It should appear in a few seconds.",
     "failed": "Couldn't turn on alerts. Try again, or keep this page open to hear new orders."
+  },
+  "offers": {
+    "title": "Offers",
+    "newOffer": "New offer",
+    "editOffer": "Edit offer",
+    "backToOffers": "← All offers",
+    "saved": "Offer saved.",
+    "emptyTitle": "No offers yet",
+    "emptyBody": "Create a discount for the whole store, some categories or chosen products, with dates and an occasion banner.",
+    "notInPlan": "Offers are not included in your store's plan. Contact Matjari support to add them.",
+    "status": {
+      "running": "Running",
+      "scheduled": "Scheduled",
+      "paused": "Paused",
+      "ended": "Ended"
+    },
+    "targetsSummary": {
+      "all": "Whole store",
+      "categories": "{count, plural, one {# category} other {# categories}}",
+      "products": "{count, plural, one {# product} other {# products}}"
+    },
+    "excludedCount": "{count, plural, one {# item moved to another offer} other {# items moved to other offers}}",
+    "dateRange": "{from} – {to}",
+    "dateFrom": "From {from}, no end date",
+    "nameAr": "Offer name in Arabic",
+    "nameEn": "Offer name in English (optional)",
+    "nameHint": "For example: Winter sale",
+    "discountType": "Discount",
+    "types": {
+      "percentage": "Percentage",
+      "fixed_amount": "Fixed amount"
+    },
+    "percentLabel": "Percent off (1–100)",
+    "amountLabel": "Amount off ({currency})",
+    "appliesTo": "Applies to",
+    "targets": {
+      "all_products": "The whole store",
+      "categories": "Some categories",
+      "products": "Chosen products"
+    },
+    "chooseCategories": "Categories",
+    "noCategories": "No categories yet.",
+    "chooseProducts": "Products ({count} chosen)",
+    "searchProducts": "Search products",
+    "startsAt": "Starts",
+    "endsAt": "Ends (optional)",
+    "endsAtHint": "Leave empty to keep the offer running until you stop it.",
+    "bannerSection": "Storefront banner",
+    "showBanner": "Show a banner on the store's home page",
+    "occasionAr": "Occasion in Arabic (optional)",
+    "occasionEn": "Occasion in English (optional)",
+    "occasionHint": "For example: Eid offers",
+    "bannerImage": "Banner image (optional)",
+    "bannerImageHint": "A wide photo looks best. Without one, the banner uses the gold offer colour.",
+    "preview": "Price preview ({count, plural, one {# product} other {# products}})",
+    "previewEmpty": "No products are covered yet.",
+    "moveTitle": "Move these items to the new offer?",
+    "moveBody": "An item can be in only one offer at a time. These items are already in another offer for the same dates.",
+    "moveItem": "{product} — in “{offer}”",
+    "moreItems": "and {count} more",
+    "moveYes": "Move them to this offer",
+    "moveNo": "Leave them in their offer",
+    "save": "Save offer",
+    "saving": "Saving…",
+    "pause": "Pause offer",
+    "resume": "Resume offer",
+    "delete": "Delete offer",
+    "deleteConfirm": "Delete this offer? Past orders keep their prices."
   }
 }

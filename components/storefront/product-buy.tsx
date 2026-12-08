@@ -4,6 +4,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { MAX_LINE_QTY, useCart } from "@/components/storefront/cart";
+import { OfferBadge, offerBadgeText } from "@/components/storefront/offer-badge";
+import { applyOffer, type OfferDiscount } from "@/lib/offer-math";
 import { formatMoney, type MoneyCurrency } from "@/server/lib/money";
 
 type Label = { ar: string; en: string | null };
@@ -24,6 +26,7 @@ export function ProductBuy({
   currency,
   lang,
   checkoutHref,
+  offer,
 }: {
   productId: string;
   priceMinor: number;
@@ -34,6 +37,7 @@ export function ProductBuy({
   currency: MoneyCurrency;
   lang: "ar" | "en";
   checkoutHref: string;
+  offer: (OfferDiscount & { nameAr: string; nameEn: string | null }) | null;
 }) {
   const t = useTranslations("shop");
   const { add } = useCart();
@@ -68,8 +72,16 @@ export function ProductBuy({
   return (
     <div className="flex flex-col gap-4">
       <p className="flex flex-wrap items-baseline gap-x-3">
-        <span className="text-2xl font-bold" data-testid="product-price">{formatMoney(price, currency, lang)}</span>
-        {compareAtMinor && compareAtMinor > price ? <s className="text-muted-foreground">{formatMoney(compareAtMinor, currency, lang)}</s> : null}
+        <span className="text-2xl font-bold" data-testid="product-price">{formatMoney(applyOffer(price, offer), currency, lang)}</span>
+        {offer ? (
+          <>
+            <s className="text-muted-foreground">{formatMoney(price, currency, lang)}</s>
+            <OfferBadge text={offerBadgeText(offer, currency, lang)} />
+            <span className="text-sm text-muted-foreground">{lang === "en" && offer.nameEn ? offer.nameEn : offer.nameAr}</span>
+          </>
+        ) : compareAtMinor && compareAtMinor > price ? (
+          <s className="text-muted-foreground">{formatMoney(compareAtMinor, currency, lang)}</s>
+        ) : null}
       </p>
 
       {axes.map((axis) => (

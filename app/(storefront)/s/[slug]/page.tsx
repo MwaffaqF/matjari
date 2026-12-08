@@ -2,7 +2,11 @@ import { CloudOff, Hammer, ImageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { OfferBadge, offerBadgeText } from "@/components/storefront/offer-badge";
 import { StatusScreen } from "@/components/storefront/status-screen";
+import { applyOffer } from "@/lib/offer-math";
+import { formatDateTime } from "@/server/lib/datetime";
+import { listOfferBanners } from "@/server/offers/pricing";
 import { StoreShell } from "@/components/storefront/store-shell";
 import { listStorefrontCategories, listStorefrontProducts } from "@/server/catalog/products";
 import { hasFeature } from "@/server/features/features";
@@ -36,13 +40,14 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
   }
 
   const { store } = lookup;
-  const [showBranding, hasInfo, categories, products, settings, locale] = await Promise.all([
+  const [showBranding, hasInfo, categories, products, settings, locale, banners] = await Promise.all([
     hasFeature(store.id, "remove_matjari_branding").then((v) => !v),
     hasFeature(store.id, "store_info_page"),
     listStorefrontCategories(store.id),
     listStorefrontProducts(store.id, selected || undefined),
     getStoreSettings(store.id),
     getLocale(),
+    listOfferBanners(store.id),
   ]);
   const lang = locale === "en" ? "en" : "ar";
   const home = storeUrl(store.slug);
@@ -54,6 +59,28 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
 
   return (
     <StoreShell store={store} homeHref={home} infoHref={hasInfo ? `${home}/info` : null} showBranding={showBranding}>
+      {banners.length > 0 ? (
+        <section aria-label={t("offers")} className="-mx-4 mb-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+          {banners.map((b) => (
+            <div key={b.id} className="relative flex min-h-28 w-[85%] max-w-md shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl bg-accent p-4 text-accent-foreground" data-testid="offer-banner">
+              {b.bannerUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- store image on the storage host */}
+                  <img src={b.bannerUrl} alt="" className="absolute inset-0 size-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                </>
+              ) : null}
+              <div className={`relative flex flex-col gap-1 ${b.bannerUrl ? "text-white" : ""}`}>
+                {b.occasionAr ? <span className="text-sm font-medium">{localized(b.occasionAr, b.occasionEn, lang)}</span> : null}
+                <span className="font-heading text-xl font-bold">
+                  {localized(b.nameAr, b.nameEn, lang)} <span dir="ltr">{offerBadgeText(b, settings.currency, lang)}</span>
+                </span>
+                {b.endsAt ? <span className="text-xs opacity-90">{t("offerEnds", { date: formatDateTime(b.endsAt, lang) })}</span> : null}
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : null}
       {categories.length > 0 ? (
         <nav aria-label={t("categoriesNav")} className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
           <a href={home} className={chip(!selected)} aria-current={!selected ? "page" : undefined}>
@@ -82,14 +109,17 @@ export default async function StorefrontPage({ params, searchParams }: PageProps
                 ) : (
                   <ImageIcon aria-hidden className="size-8 text-muted-foreground" />
                 )}
+                {p.offer && !p.outOfStock ? <OfferBadge text={offerBadgeText(p.offer, settings.currency, lang)} className="absolute end-2 top-2" /> : null}
                 {p.outOfStock ? (
                   <span className="absolute start-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs text-white">{t("soldOut")}</span>
                 ) : null}
               </div>
               <h2 className="line-clamp-2 text-sm font-medium">{localized(p.nameAr, p.nameEn, lang)}</h2>
               <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                <span className="font-bold">{formatMoney(p.priceMinor, settings.currency, lang)}</span>
-                {p.compareAtMinor ? (
+                <span className="font-bold">{formatMoney(applyOffer(p.priceMinor, p.offer), settings.currency, lang)}</span>
+                {p.offer ? (
+                  <s className="text-xs text-muted-foreground">{formatMoney(p.priceMinor, settings.currency, lang)}</s>
+                ) : p.compareAtMinor ? (
                   <s className="text-xs text-muted-foreground">{formatMoney(p.compareAtMinor, settings.currency, lang)}</s>
                 ) : null}
               </p>

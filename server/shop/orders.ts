@@ -106,7 +106,7 @@ export async function placeOrder(storeSlug: string, input: PlaceOrderInput, ip: 
     if (!data.address) throw new OrderError("address_required", "address");
   }
 
-  const { lines, subtotalMinor } = await priceCart(store.id, data.items);
+  const { lines, subtotalMinor, discountMinor, itemsTotalMinor } = await priceCart(store.id, data.items);
   if (lines.length === 0) throw new OrderError("cart_empty");
   if (lines.some((l) => l.status !== "ok")) throw new OrderError("cart_changed");
 
@@ -137,9 +137,9 @@ export async function placeOrder(storeSlug: string, input: PlaceOrderInput, ip: 
         addressDetails: method.type === "pickup" ? null : data.address,
         customerNote: data.note,
         subtotalMinor,
-        discountMinor: 0,
+        discountMinor,
         deliveryFeeMinor,
-        totalMinor: subtotalMinor + deliveryFeeMinor,
+        totalMinor: itemsTotalMinor + deliveryFeeMinor,
         currencyId: store.currencyId,
         locale: data.locale,
         ipHash,
@@ -156,7 +156,8 @@ export async function placeOrder(storeSlug: string, input: PlaceOrderInput, ip: 
         attributesSnapshot: { values: l.attributes, labels: l.optionLabel } as Prisma.InputJsonValue,
         imageUrl: l.imageUrl,
         unitPriceMinor: l.unitPriceMinor,
-        discountedUnitMinor: l.unitPriceMinor,
+        offerId: l.offer?.id ?? null,
+        discountedUnitMinor: l.discountedUnitMinor,
         quantity: l.qty,
         lineTotalMinor: l.lineTotalMinor,
       })),

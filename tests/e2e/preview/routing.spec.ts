@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 import { ADMIN, MY, ROOT, storefront } from "../support/fixtures";
 
 // Preview path mode only (playwright.preview.config.ts): every section on one host.

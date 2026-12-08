@@ -2,7 +2,7 @@
 
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { uploadImageAction } from "@/app/(dashboard)/d/(app)/upload-action";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
@@ -65,6 +65,13 @@ export function ImagePicker({
       if (input.current) input.current.value = "";
     }
   };
+
+  // A photo chosen while the page was still loading (before this script ran) is uploaded now.
+  useEffect(() => {
+    const early = input.current?.files?.[0];
+    if (early) void pick(early);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   return (
     <div className="flex flex-col gap-2">

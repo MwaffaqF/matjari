@@ -1,4 +1,5 @@
 import "server-only";
+import { getRunningOffers, offerForProduct, publicOffer } from "@/server/offers/pricing";
 import { z } from "zod";
 import type { ProductStatus } from "@/generated/prisma/client";
 import { recordAudit } from "@/server/audit/audit";
@@ -203,6 +204,7 @@ export async function deleteProduct(actorId: string, storeId: string, id: string
 /** Active products for the public storefront (optionally one category, including its sub-categories). */
 export async function listStorefrontProducts(storeId: string, categoryId?: string) {
   const db = scopedDb(storeId);
+  const offers = await getRunningOffers(storeId);
   let categoryIds: string[] | undefined;
   if (categoryId) {
     const cats = await db.category.findMany({ where: { visible: true, OR: [{ id: categoryId }, { parentId: categoryId }] }, select: { id: true } });
@@ -212,9 +214,13 @@ export async function listStorefrontProducts(storeId: string, categoryId?: strin
     where: { status: "active", ...(categoryIds ? { categories: { some: { categoryId: { in: categoryIds } } } } : {}) },
     orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
     take: 120,
-    include: { images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } }, variants: { select: { active: true, stockQuantity: true } } },
+    include: {
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
+      variants: { select: { active: true, stockQuantity: true } },
+      categories: { select: { categoryId: true } },
+    },
   });
-  return rows.map(({ images, variants, ...p }) => ({
+  return rows.map(({ images, variants, categories, ...p }) => ({
     id: p.id,
     nameAr: p.nameAr,
     nameEn: p.nameEn,
@@ -222,6 +228,7 @@ export async function listStorefrontProducts(storeId: string, categoryId?: strin
     compareAtMinor: p.compareAtMinor,
     outOfStock: productOutOfStock(p, variants),
     coverUrl: images[0]?.url ?? null,
+    offer: publicOffer(offerForProduct(offers, p.id, categories.map((c) => c.categoryId))),
   }));
 }
 

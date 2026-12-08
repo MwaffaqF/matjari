@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, follow, test } from "./support/test";
 import sharp from "sharp";
 import { createOwnerWithActiveStore, loginOwner, MY, storefront } from "./support/fixtures";
 
@@ -8,7 +8,7 @@ test("owner adds a category and products; the storefront shows active products b
 
   // Category
   await page.goto(`${MY}/products`);
-  await page.getByRole("link", { name: "إدارة التصنيفات" }).click();
+  await follow(page, page.getByRole("link", { name: "إدارة التصنيفات" }));
   await page.getByLabel("اسم التصنيف").last().fill("رجالي");
   await page.getByRole("button", { name: "إضافة تصنيف" }).click();
   await expect(page.getByText("0 منتج")).toBeVisible();
@@ -59,7 +59,7 @@ test("owner adds a category and products; the storefront shows active products b
     .poll(() => page.locator("main li img").first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
     .toBeGreaterThan(0);
   await expect(page.getByText("صندل صيفي")).toHaveCount(0);
-  await page.getByRole("link", { name: "رجالي" }).click();
+  await follow(page, page.getByRole("link", { name: "رجالي" }));
   await expect(page.getByText("حذاء جلد أسود")).toBeVisible();
 
   // Out of stock shows "sold out"

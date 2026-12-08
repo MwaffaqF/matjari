@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 import { ADMIN, MY, createOwnerWithActiveStore, createSupportUser, loginAdmin, loginOwner } from "./support/fixtures";
 
 // Admin and dashboard keep separate session cookies, so in preview path mode (one host) both can
